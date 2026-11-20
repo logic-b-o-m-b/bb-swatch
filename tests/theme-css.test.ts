@@ -39,7 +39,9 @@ describe("generated BB theme", () => {
     expect(css).toMatch(/^\.dark \{$/m);
     // No runtime hooks or attribute-selected palettes remain.
     expect(css).not.toContain("data-picasso-variant");
-    expect(css).not.toMatch(/var\(--picasso-(canvas|ink|surface-recessed|primary)/);
+    expect(css).not.toMatch(
+      /var\(--picasso-(canvas|ink|surface-recessed|primary)/,
+    );
     expect(css).not.toContain("color-scheme");
     // Chat gradients stay an element-scoped rule.
     expect(css).toContain(":root[data-picasso-gradients]");
@@ -129,10 +131,19 @@ describe("generated BB theme", () => {
 
 describe("custom colors keep the palette's line strength", () => {
   it("leaves lines unchanged when custom colors start from the palette", () => {
-    for (const variant of ["ayu-dark", "devstack-dark", "nord-light", "tokyo-night"] as const) {
+    for (const variant of [
+      "ayu-dark",
+      "devstack-dark",
+      "nord-light",
+      "tokyo-night",
+    ] as const) {
       const mode = variant.endsWith("light") ? ":root, .light" : ".dark";
-      const slot = mode === ".dark" ? { darkVariant: variant } : { lightVariant: variant };
-      const plain = tokens(build({ ...slot, surfaceDepth: "flat", lineStrength: "flat" }), mode);
+      const slot =
+        mode === ".dark" ? { darkVariant: variant } : { lightVariant: variant };
+      const plain = tokens(
+        build({ ...slot, surfaceDepth: "flat", lineStrength: "flat" }),
+        mode,
+      );
       const custom = tokens(
         build({
           ...slot,
@@ -147,23 +158,43 @@ describe("custom colors keep the palette's line strength", () => {
         }),
         mode,
       );
-      const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+      const channel = (hex: string, i: number) =>
+        parseInt(hex.slice(i, i + 2), 16);
       for (const i of [1, 3, 5])
-        expect(Math.abs(channel(custom["--border"], i) - channel(plain["--border"], i)), variant).toBeLessThanOrEqual(3);
+        expect(
+          Math.abs(
+            channel(custom["--border"], i) - channel(plain["--border"], i),
+          ),
+          variant,
+        ).toBeLessThanOrEqual(3);
     }
   });
 });
 
 describe("hierarchy", () => {
   const ramp = [
-    "--card", "--popover", "--muted", "--secondary", "--accent", "--sidebar",
-    "--surface-recessed", "--state-hover", "--border", "--border-seam",
-    "--border-hairline", "--input", "--sidebar-border",
+    "--card",
+    "--popover",
+    "--muted",
+    "--secondary",
+    "--accent",
+    "--sidebar",
+    "--surface-recessed",
+    "--state-hover",
+    "--border",
+    "--border-seam",
+    "--border-hairline",
+    "--input",
+    "--sidebar-border",
   ];
   it("leaves BB's neutral ramp to BB with subtle surfaces and normal lines", () => {
     for (const block of [":root, .light", ".dark"] as const) {
-      const t = tokens(build({ surfaceDepth: "subtle", lineStrength: "normal" }), block);
-      for (const name of ramp) expect(t[name], `${block} ${name}`).toBeUndefined();
+      const t = tokens(
+        build({ surfaceDepth: "subtle", lineStrength: "normal" }),
+        block,
+      );
+      for (const name of ramp)
+        expect(t[name], `${block} ${name}`).toBeUndefined();
       // Anchors, accent, text tiers and status stay Picasso's.
       expect(t).toHaveProperty("--canvas");
       expect(t).toHaveProperty("--ink");
@@ -174,18 +205,36 @@ describe("hierarchy", () => {
   });
 
   it("scales BB's recipes for strong surfaces and soft or strong lines", () => {
-    const strong = tokens(build({ surfaceDepth: "strong", lineStrength: "strong" }), ".dark");
-    expect(strong["--sidebar"]).toBe("color-mix(in oklch, var(--ink) 7.7%, var(--canvas))");
-    expect(strong["--state-hover"]).toBe("color-mix(in oklab, var(--ink) 24.8%, transparent)");
-    expect(strong["--border"]).toBe("color-mix(in oklch, var(--ink) 29.1%, var(--canvas))");
-    const soft = tokens(build({ surfaceDepth: "subtle", lineStrength: "soft" }), ":root, .light");
-    expect(soft["--border-seam"]).toBe("color-mix(in oklch, var(--ink) 6.7%, var(--canvas))");
+    const strong = tokens(
+      build({ surfaceDepth: "strong", lineStrength: "strong" }),
+      ".dark",
+    );
+    expect(strong["--sidebar"]).toBe(
+      "color-mix(in oklch, var(--ink) 7.7%, var(--canvas))",
+    );
+    expect(strong["--state-hover"]).toBe(
+      "color-mix(in oklab, var(--ink) 24.8%, transparent)",
+    );
+    expect(strong["--border"]).toBe(
+      "color-mix(in oklch, var(--ink) 29.1%, var(--canvas))",
+    );
+    const soft = tokens(
+      build({ surfaceDepth: "subtle", lineStrength: "soft" }),
+      ":root, .light",
+    );
+    expect(soft["--border-seam"]).toBe(
+      "color-mix(in oklch, var(--ink) 6.7%, var(--canvas))",
+    );
     expect(soft["--sidebar"]).toBeUndefined();
   });
 
   it("sets the sidebar surface and custom overrides", () => {
-    expect(tokens(build({ sidebarSurface: "canvas" }), ".dark")["--sidebar"]).toBe("var(--canvas)");
-    expect(tokens(build({ sidebarSurface: "panel" }), ".dark")["--sidebar"]).toBe("#111122");
+    expect(
+      tokens(build({ sidebarSurface: "canvas" }), ".dark")["--sidebar"],
+    ).toBe("var(--canvas)");
+    expect(
+      tokens(build({ sidebarSurface: "panel" }), ".dark")["--sidebar"],
+    ).toBe("#111122");
     const dark = tokens(
       build({
         customColors: true,
@@ -209,12 +258,15 @@ describe("hierarchy", () => {
   });
 });
 
-it.each(["devstack-dark", "linear-dark"] as const)("keeps %s body text below the OLED contrast ceiling", (darkVariant) => {
-  const t = tokens(build({ darkVariant }), ".dark");
-  const ratio = contrastRatio(t["--ink"], t["--canvas"]);
-  expect(ratio).toBeGreaterThanOrEqual(4.5);
-  expect(ratio).toBeLessThanOrEqual(12);
-});
+it.each(["devstack-dark", "linear-dark"] as const)(
+  "keeps %s body text below the OLED contrast ceiling",
+  (darkVariant) => {
+    const t = tokens(build({ darkVariant }), ".dark");
+    const ratio = contrastRatio(t["--ink"], t["--canvas"]);
+    expect(ratio).toBeGreaterThanOrEqual(4.5);
+    expect(ratio).toBeLessThanOrEqual(12);
+  },
+);
 
 describe("status colors", () => {
   it("keeps every status text variant readable on the canvas", () => {
@@ -227,8 +279,15 @@ describe("status colors", () => {
       const css = build({ lightVariant: light, darkVariant: dark });
       for (const block of [":root, .light", ".dark"] as const) {
         const t = tokens(css, block);
-        for (const name of ["--success-foreground", "--warning-text", "--destructive-text"])
-          expect(contrastRatio(t[name], t["--canvas"]), `${light}/${dark} ${block} ${name}`).toBeGreaterThanOrEqual(4.5);
+        for (const name of [
+          "--success-foreground",
+          "--warning-text",
+          "--destructive-text",
+        ])
+          expect(
+            contrastRatio(t[name], t["--canvas"]),
+            `${light}/${dark} ${block} ${name}`,
+          ).toBeGreaterThanOrEqual(4.5);
       }
     }
   });
@@ -249,55 +308,89 @@ describe("status colors", () => {
     );
     expect(t["--warning"]).toBe("#ffd000");
     expect(t["--warning-text"]).not.toBe("#ffd000");
-    expect(contrastRatio(t["--warning-text"], "#f4f4fa")).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(t["--pr-merged"], "#f4f4fa")).toBeGreaterThanOrEqual(3);
+    expect(
+      contrastRatio(t["--warning-text"], "#f4f4fa"),
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(t["--pr-merged"], "#f4f4fa")).toBeGreaterThanOrEqual(
+      3,
+    );
   });
 });
 
 describe("gradient intensity", () => {
   it("is per palette: the palette strength is 85% and scales from 0 to 100%", () => {
-    const glow = (patch: PreferencesPatch, block: ":root, .light" | ".dark" = ".dark") =>
-      tokens(build(patch), block)["--picasso-glow-primary"];
+    const glow = (
+      patch: PreferencesPatch,
+      block: ":root, .light" | ".dark" = ".dark",
+    ) => tokens(build(patch), block)["--picasso-glow-primary"];
     expect(glow({})).toBe("rgba(0, 187, 255, 0.11)");
-    expect(glow({ themeGradientIntensity: { "devstack-dark": 1 } })).toBe("rgba(0, 187, 255, 0.129)");
-    expect(glow({ themeGradientIntensity: { "devstack-dark": 0 } })).toBe("rgba(0, 187, 255, 0)");
-    // Another palette's setting does not leak into this one.
-    expect(glow({ themeGradientIntensity: { "devstack-dark": 0 } }, ":root, .light")).toBe(
-      "rgba(0, 100, 190, 0.25)",
+    expect(glow({ themeGradientIntensity: { "devstack-dark": 1 } })).toBe(
+      "rgba(0, 187, 255, 0.129)",
     );
+    expect(glow({ themeGradientIntensity: { "devstack-dark": 0 } })).toBe(
+      "rgba(0, 187, 255, 0)",
+    );
+    // Another palette's setting does not leak into this one.
+    expect(
+      glow({ themeGradientIntensity: { "devstack-dark": 0 } }, ":root, .light"),
+    ).toBe("rgba(0, 100, 190, 0.25)");
   });
 
   it("merges per-palette updates and clears with null", () => {
-    let prefs = mergePreferences(defaults, { themeGradientIntensity: { "ayu-dark": 0.5 } });
-    prefs = mergePreferences(prefs, { themeGradientIntensity: { "nord-light": 1 } });
-    expect(prefs.themeGradientIntensity).toEqual({ "ayu-dark": 0.5, "nord-light": 1 });
-    prefs = mergePreferences(prefs, { themeGradientIntensity: { "ayu-dark": null } });
+    let prefs = mergePreferences(defaults, {
+      themeGradientIntensity: { "ayu-dark": 0.5 },
+    });
+    prefs = mergePreferences(prefs, {
+      themeGradientIntensity: { "nord-light": 1 },
+    });
+    expect(prefs.themeGradientIntensity).toEqual({
+      "ayu-dark": 0.5,
+      "nord-light": 1,
+    });
+    prefs = mergePreferences(prefs, {
+      themeGradientIntensity: { "ayu-dark": null },
+    });
     expect(prefs.themeGradientIntensity).toEqual({ "nord-light": 1 });
   });
 });
 
 describe("fonts and steps", () => {
   it("writes app fonts to the light block only when enabled", () => {
-    expect(tokens(build({ font: "Sora" }), ":root, .light")["--font-sans"]).toBeUndefined();
-    const css = build({ appFonts: true, font: "Sora", codeFont: "JetBrains Mono", terminalFont: "Berkeley Mono" });
+    expect(
+      tokens(build({ font: "Sora" }), ":root, .light")["--font-sans"],
+    ).toBeUndefined();
+    const css = build({
+      appFonts: true,
+      font: "Sora",
+      codeFont: "JetBrains Mono",
+      terminalFont: "Berkeley Mono",
+    });
     expect(tokens(css, ":root, .light")).toMatchObject({
       "--font-sans": '"Sora", "Inter Variable", Inter, sans-serif',
-      "--font-mono": '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+      "--font-mono":
+        '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
       "--font-terminal": '"Berkeley Mono", ui-monospace, Menlo, monospace',
     });
     expect(tokens(css, ".dark")["--font-sans"]).toBeUndefined();
   });
 
   it("sets the step accent", () => {
-    expect(tokens(build({ stepAccent: "theme" }), ".dark")["--timeline-accent"]).toBe("var(--primary)");
-    expect(tokens(build(), ".dark")["--timeline-accent"]).toBe("var(--file-accent)");
+    expect(
+      tokens(build({ stepAccent: "theme" }), ".dark")["--timeline-accent"],
+    ).toBe("var(--primary)");
+    expect(tokens(build(), ".dark")["--timeline-accent"]).toBe(
+      "var(--file-accent)",
+    );
   });
 });
 
 describe("server theme file", () => {
   it("rewrites the BB theme when a palette changes and keeps the code pair", async () => {
     const dataDir = await mkdtemp(join(tmpdir(), "picasso-theme-"));
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso", dataDir });
+    const { bb, harness } = createFakePluginHost({
+      pluginId: "picasso",
+      dataDir,
+    });
     const themeFile = join(dataDir, "theme", "picasso", "theme.css");
     try {
       plugin(bb);

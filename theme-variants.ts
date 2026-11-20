@@ -123,7 +123,9 @@ export const themeVariants = {
 export type ThemeVariant = keyof typeof themeVariants;
 
 /** Optional per-variant default for custom file link color. */
-export function variantFileLinkColor(variant: ThemeVariant): string | undefined {
+export function variantFileLinkColor(
+  variant: ThemeVariant,
+): string | undefined {
   const definition = themeVariants[variant];
   return "fileLinkColor" in definition ? definition.fileLinkColor : undefined;
 }

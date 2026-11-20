@@ -24,7 +24,18 @@ const optionalHex = z.union([hex, z.literal("")]).default("");
 const intensity = z.number().min(0).max(1);
 export const defaultGradientIntensity = 0.85;
 
-export const loaderOptions = ["bb", "spokes", "matrix", "snake", "orbit-duo", "petals", "morph", "atom", "counter-rings", "radar"] as const;
+export const loaderOptions = [
+  "bb",
+  "spokes",
+  "matrix",
+  "snake",
+  "orbit-duo",
+  "petals",
+  "morph",
+  "atom",
+  "counter-rings",
+  "radar",
+] as const;
 export const sidebarLoaderOptions = loaderOptions;
 
 export const preferencesSchema = z
@@ -37,9 +48,13 @@ export const preferencesSchema = z
     darkVariant: darkVariantSchema.default("devstack-dark"),
     themeGradients: z.boolean().default(true),
     // Per palette; a missing entry means 0.85, the palettes' original strength.
-    themeGradientIntensity: z.partialRecord(themeVariantSchema, intensity).default({}),
+    themeGradientIntensity: z
+      .partialRecord(themeVariantSchema, intensity)
+      .default({}),
     themeAccents: z.partialRecord(themeVariantSchema, accentHex).default({}),
-    themeFileLinkColors: z.partialRecord(themeVariantSchema, accentHex).default({}),
+    themeFileLinkColors: z
+      .partialRecord(themeVariantSchema, accentHex)
+      .default({}),
     diagrams: z.enum(["bb", "pele"]).default("bb"),
     customColors: z.boolean().default(false),
     backgroundColor: z
@@ -188,7 +203,7 @@ export function mergePreferences(
   current: Preferences,
   patch: PreferencesPatch,
 ) {
-  const mergeRecord = <T,>(
+  const mergeRecord = <T>(
     base: Partial<Record<ThemeVariant, T>>,
     changes: Partial<Record<ThemeVariant, T | null>> = {},
   ) => {
@@ -204,7 +219,10 @@ export function mergePreferences(
     ...current,
     ...patch,
     themeAccents: mergeRecord(current.themeAccents, patch.themeAccents),
-    themeFileLinkColors: mergeRecord(current.themeFileLinkColors, patch.themeFileLinkColors),
+    themeFileLinkColors: mergeRecord(
+      current.themeFileLinkColors,
+      patch.themeFileLinkColors,
+    ),
     themeGradientIntensity: mergeRecord(
       current.themeGradientIntensity,
       patch.themeGradientIntensity,

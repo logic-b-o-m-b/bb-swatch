@@ -1,5 +1,12 @@
 import { chatCodeThemeCss } from "../chat-code-theme";
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -34,7 +41,10 @@ it("writes both native code theme modes independently and restores BB Default", 
     });
     expect(await readFile(join(themeDir, "theme.css"), "utf8")).toBe(
       buildThemeCss(
-        await readFile(new URL("../themes/picasso.css", import.meta.url), "utf8"),
+        await readFile(
+          new URL("../themes/picasso.css", import.meta.url),
+          "utf8",
+        ),
         defaults,
       ),
     );
@@ -86,10 +96,16 @@ it("migrates the uppercase theme directory without losing its saved code pair", 
     await writeCodeTheme(dataDir);
     expect(await readdir(themeRoot)).toEqual(["picasso"]);
     const current = join(themeRoot, "picasso");
-    expect(JSON.parse(await readFile(join(current, "theme.json"), "utf8"))).toEqual({ codeTheme });
-    expect(await readFile(join(current, "keep.txt"), "utf8")).toBe("existing theme file");
+    expect(
+      JSON.parse(await readFile(join(current, "theme.json"), "utf8")),
+    ).toEqual({ codeTheme });
+    expect(await readFile(join(current, "keep.txt"), "utf8")).toBe(
+      "existing theme file",
+    );
     await writeCodeTheme(dataDir);
-    expect(JSON.parse(await readFile(join(current, "theme.json"), "utf8"))).toEqual({ codeTheme });
+    expect(
+      JSON.parse(await readFile(join(current, "theme.json"), "utf8")),
+    ).toEqual({ codeTheme });
   } finally {
     await rm(dataDir, { recursive: true, force: true });
   }

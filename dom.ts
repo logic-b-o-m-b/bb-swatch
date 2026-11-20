@@ -3,7 +3,8 @@ import { chatCss } from "./styles";
 import { chatWorkingRows } from "./sidebar-spinners";
 
 let scrollbarId = 0;
-const sidebarWorkingIcon = '[aria-label="Thread working"]:not([data-picasso-owned])';
+const sidebarWorkingIcon =
+  '[aria-label="Thread working"]:not([data-picasso-owned])';
 
 const chatScrollViewport = ".thread-scrollbar:has([data-timeline-row-list])";
 const codeScrollViewport = "[data-cp-code-preview]";
@@ -14,7 +15,8 @@ const fileScrollViewport = [
   '.persistent-scrollbar:has(> table[aria-label$=" CSV preview"])',
 ].join(",");
 const scrollViewport = `${chatScrollViewport},${codeScrollViewport},${fileScrollViewport}`;
-const monacoScrollbar = ".monaco-editor .editor-scrollable > .scrollbar.vertical";
+const monacoScrollbar =
+  ".monaco-editor .editor-scrollable > .scrollbar.vertical";
 
 const decorationPreferences = [
   "activeScrollbarOpacity",
@@ -87,14 +89,9 @@ export function mountAppearance(initial: Preferences) {
     pendingRails.clear();
     for (const write of writes) write();
   }
-  function select<T extends Element>(
-    root: ParentNode,
-    selector: string,
-  ): T[] {
+  function select<T extends Element>(root: ParentNode, selector: string): T[] {
     return [
-      ...(root instanceof Element && root.matches(selector)
-        ? [root as T]
-        : []),
+      ...(root instanceof Element && root.matches(selector) ? [root as T] : []),
       ...root.querySelectorAll<T>(selector),
     ];
   }
@@ -111,7 +108,11 @@ export function mountAppearance(initial: Preferences) {
     rail.setAttribute("role", "scrollbar");
     rail.setAttribute(
       "aria-label",
-      chat ? "Chat scrollbar" : filePreview ? "File preview scrollbar" : "Code preview scrollbar",
+      chat
+        ? "Chat scrollbar"
+        : filePreview
+          ? "File preview scrollbar"
+          : "Code preview scrollbar",
     );
     rail.setAttribute("aria-orientation", "vertical");
     rail.setAttribute("aria-valuemin", "0");
@@ -123,7 +124,9 @@ export function mountAppearance(initial: Preferences) {
     thumb.className = "cp-scroll-thumb";
     rail.append(thumb);
     document.body.append(rail);
-    const viewportClass = filePreview ? "cp-file-scroll-viewport" : "cp-scroll-viewport";
+    const viewportClass = filePreview
+      ? "cp-file-scroll-viewport"
+      : "cp-scroll-viewport";
     viewport.classList.add(viewportClass);
     const controller = new AbortController();
     const opts = { signal: controller.signal };
@@ -150,7 +153,10 @@ export function mountAppearance(initial: Preferences) {
       const max = Math.max(0, scrollHeight - clientHeight);
       const height = Math.max(
         0,
-        Math.min(filePreview ? clientHeight : rect.height, window.innerHeight - rect.top) - 8,
+        Math.min(
+          filePreview ? clientHeight : rect.height,
+          window.innerHeight - rect.top,
+        ) - 8,
       );
       const track = Math.max(1, height);
       const size = Math.min(
@@ -315,10 +321,12 @@ export function mountAppearance(initial: Preferences) {
   function decorate(root: ParentNode = document) {
     if (stopped || !prefs.enabled) return;
     if (prefs.alwaysScrollbar) {
-      const enclosingViewport = root instanceof Element
-        ? root.closest<HTMLElement>(scrollViewport)
-        : null;
-      if (enclosingViewport && !rails.has(enclosingViewport)) scrollbar(enclosingViewport);
+      const enclosingViewport =
+        root instanceof Element
+          ? root.closest<HTMLElement>(scrollViewport)
+          : null;
+      if (enclosingViewport && !rails.has(enclosingViewport))
+        scrollbar(enclosingViewport);
       for (const viewport of select<HTMLElement>(root, scrollViewport))
         if (!rails.has(viewport)) scrollbar(viewport);
       for (const track of select<HTMLElement>(root, monacoScrollbar)) {
@@ -379,9 +387,9 @@ export function mountAppearance(initial: Preferences) {
       root,
       "[data-message-column] blockquote",
     )) {
-      const type = /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/.exec(
-        quote.textContent ?? "",
-      )?.[1].toLowerCase();
+      const type = /^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/
+        .exec(quote.textContent ?? "")?.[1]
+        .toLowerCase();
       if (!type) {
         if (quote.hasAttribute("data-picasso-callout")) {
           cleanups.get(quote)?.();
@@ -392,14 +400,18 @@ export function mountAppearance(initial: Preferences) {
       if (quote.getAttribute("data-picasso-callout") !== type)
         quote.setAttribute("data-picasso-callout", type);
       if (!cleanups.has(quote))
-        cleanups.set(quote, () => quote.removeAttribute("data-picasso-callout"));
+        cleanups.set(quote, () =>
+          quote.removeAttribute("data-picasso-callout"),
+        );
     }
     if (prefs.imageStacks)
       for (const parent of select<HTMLElement>(
         root,
         "[data-message-column] [data-markdown-preview] p",
       )) {
-        const imageCount = parent.querySelectorAll("img[data-markdown-image]").length;
+        const imageCount = parent.querySelectorAll(
+          "img[data-markdown-image]",
+        ).length;
         if (imageCount < 2 || parent.textContent?.trim()) continue;
         // Keep the "+N" badge current when more images stream into a stack.
         const hidden = String(imageCount - 1);
@@ -418,7 +430,8 @@ export function mountAppearance(initial: Preferences) {
           button.textContent = open ? "Stack images" : "Expand images";
           button.setAttribute("aria-expanded", String(open));
         };
-        const toggle = () => setOpen(!parent.classList.contains("cp-stack-open"));
+        const toggle = () =>
+          setOpen(!parent.classList.contains("cp-stack-open"));
         const openOnHover = () => setOpen(true);
         const closeOnLeave = () => setOpen(false);
         if (prefs.stackTrigger === "hover") {
@@ -474,7 +487,12 @@ export function mountAppearance(initial: Preferences) {
   }
   function prune() {
     for (const [node, dispose] of cleanups)
-      if (!node.isConnected || (node instanceof Element && node.classList.contains("cp-chat-spinner-host") && !node.matches(chatWorkingRows))) {
+      if (
+        !node.isConnected ||
+        (node instanceof Element &&
+          node.classList.contains("cp-chat-spinner-host") &&
+          !node.matches(chatWorkingRows))
+      ) {
         dispose();
         cleanups.delete(node);
       }
@@ -496,8 +514,7 @@ export function mountAppearance(initial: Preferences) {
             decorate(root);
       }, 100);
   }
-  const relevant =
-    `[data-message-column],.thread-scrollbar,[data-timeline-row-list],[data-timeline-file-diff],${codeScrollViewport},${fileScrollViewport},${monacoScrollbar},${sidebarWorkingIcon},${chatWorkingRows}`;
+  const relevant = `[data-message-column],.thread-scrollbar,[data-timeline-row-list],[data-timeline-file-diff],${codeScrollViewport},${fileScrollViewport},${monacoScrollbar},${sidebarWorkingIcon},${chatWorkingRows}`;
   const observer = new MutationObserver((records) => {
     if (!prefs.enabled) return;
     let removed = false;
@@ -508,7 +525,9 @@ export function mountAppearance(initial: Preferences) {
           : record.target.parentElement;
       if (target?.closest("[data-picasso-owned]")) continue;
       if (record.type === "attributes") {
-        const chatRow = target?.closest(`${chatWorkingRows},.cp-chat-spinner-host`);
+        const chatRow = target?.closest(
+          `${chatWorkingRows},.cp-chat-spinner-host`,
+        );
         if (chatRow) dirty.add(chatRow);
         if (record.attributeName === "data-file-preview-scroll-container") {
           if (target) dirty.add(target);
@@ -523,16 +542,17 @@ export function mountAppearance(initial: Preferences) {
       }
       const changed = [...record.addedNodes, ...record.removedNodes].filter(
         (node) =>
-          !(
-            node instanceof Element &&
-            node.hasAttribute("data-picasso-owned")
-          ),
+          !(node instanceof Element && node.hasAttribute("data-picasso-owned")),
       );
       if (record.type !== "characterData" && !changed.length) continue;
       removed ||= record.removedNodes.length > 0;
-      const chatRow = target?.closest(`${chatWorkingRows},.cp-chat-spinner-host`);
+      const chatRow = target?.closest(
+        `${chatWorkingRows},.cp-chat-spinner-host`,
+      );
       if (chatRow) dirty.add(chatRow);
-      const enclosing = target?.closest(`[data-message-column],${monacoScrollbar}`);
+      const enclosing = target?.closest(
+        `[data-message-column],${monacoScrollbar}`,
+      );
       if (enclosing) dirty.add(enclosing);
       else {
         // A new panel, message or sidebar indicator can arrive anywhere in BB.
@@ -584,7 +604,11 @@ export function mountAppearance(initial: Preferences) {
           subtree: true,
           characterData: true,
           attributes: true,
-          attributeFilter: ["aria-label", "role", "data-file-preview-scroll-container"],
+          attributeFilter: [
+            "aria-label",
+            "role",
+            "data-file-preview-scroll-container",
+          ],
         });
       else observer.disconnect();
     }

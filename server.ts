@@ -10,7 +10,6 @@ import {
   type Preferences,
 } from "./preferences";
 
-
 import { codeThemeChange } from "./code-themes";
 import { writeCodeTheme } from "./code-theme-files";
 import { themeFileLinkDefault, themeVariants } from "./theme-variants";
@@ -35,19 +34,25 @@ export const rpcContract = defineRpcContract({
 export default function plugin(bb: BbPluginApi) {
   let queue: Promise<unknown> = Promise.resolve();
   const readStored = async () =>
-    z.record(z.string(), z.unknown()).parse(
-      (await bb.storage.kv.get("preferences")) ?? {},
-    );
+    z
+      .record(z.string(), z.unknown())
+      .parse((await bb.storage.kv.get("preferences")) ?? {});
   const read = async () => {
     const stored = await readStored();
-    if (["ring", "orb", "sparkle"].includes(String(stored.loader))) stored.loader = "bb";
-    if (stored.sidebarLoader === undefined) stored.sidebarLoader = stored.loader;
-    if (stored.sidebarLoader === "orb" || stored.sidebarLoader === "sparkle") stored.sidebarLoader = "bb";
+    if (["ring", "orb", "sparkle"].includes(String(stored.loader)))
+      stored.loader = "bb";
+    if (stored.sidebarLoader === undefined)
+      stored.sidebarLoader = stored.loader;
+    if (stored.sidebarLoader === "orb" || stored.sidebarLoader === "sparkle")
+      stored.sidebarLoader = "bb";
     // Before 0.3 one variant chose both the palette and BB's mode. Keep it as
     // the palette for its own mode; the other mode starts from Picasso's.
-    const legacy = preferencesSchema.shape.themeVariant.safeParse(stored.themeVariant).data;
+    const legacy = preferencesSchema.shape.themeVariant.safeParse(
+      stored.themeVariant,
+    ).data;
     if (legacy) {
-      const key = themeVariants[legacy].mode === "Light" ? "lightVariant" : "darkVariant";
+      const key =
+        themeVariants[legacy].mode === "Light" ? "lightVariant" : "darkVariant";
       if (stored[key] === undefined) stored[key] = legacy;
     }
     // Retire only the removed features; preserve all remaining preferences.
@@ -79,8 +84,11 @@ export default function plugin(bb: BbPluginApi) {
           themeGradients,
           themeFileLinkColors,
         } = preferencesSchema.shape;
-        const variant = themeVariant.safeParse(stored.themeVariant).data ?? themeVariant.parse(undefined);
-        const fileLinks = themeFileLinkColors.safeParse(stored.themeFileLinkColors).data ?? {};
+        const variant =
+          themeVariant.safeParse(stored.themeVariant).data ??
+          themeVariant.parse(undefined);
+        const fileLinks =
+          themeFileLinkColors.safeParse(stored.themeFileLinkColors).data ?? {};
         next = preferencesSchema.parse({
           themeVariant: variant,
           lightVariant: lightVariant.safeParse(stored.lightVariant).data,
@@ -106,7 +114,9 @@ export default function plugin(bb: BbPluginApi) {
       // palette change or plugin start writes the file again.
       if (themeFileKeys.some((key) => key in patch) || reset)
         await saveCodeTheme(undefined, next).catch((error: unknown) =>
-          bb.log.error(`Could not write the Picasso BB theme: ${String(error)}`),
+          bb.log.error(
+            `Could not write the Picasso BB theme: ${String(error)}`,
+          ),
         );
       bb.realtime.publish("changed", {});
       return next;
@@ -201,8 +211,7 @@ export default function plugin(bb: BbPluginApi) {
           return { exitCode: 1, stderr: "Expected preferences JSON." };
         }
         const patch = patchSchema.safeParse(parsed);
-        if (!patch.success)
-          return { exitCode: 1, stderr: patch.error.message };
+        if (!patch.success) return { exitCode: 1, stderr: patch.error.message };
         return {
           exitCode: 0,
           stdout: JSON.stringify(await write(patch.data), null, 2),

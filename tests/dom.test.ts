@@ -104,9 +104,7 @@ describe("appearance lifecycle", () => {
     expect(node.scrollTop).toBe(40);
     appearance.dispose();
     expect(document.querySelector("[data-picasso-owned]")).toBeNull();
-    expect(document.documentElement.hasAttribute("data-picasso")).toBe(
-      false,
-    );
+    expect(document.documentElement.hasAttribute("data-picasso")).toBe(false);
     expect(node.classList.contains("cp-scroll-viewport")).toBe(false);
   });
   it("disabling styling removes the scrollbar", () => {
@@ -150,19 +148,35 @@ describe("appearance lifecycle", () => {
     const style = document.querySelector<HTMLStyleElement>(
       "style[data-picasso-owned]",
     )!;
-    expect([...document.querySelectorAll(".cp-chat-spinner")].map((spinner) => spinner.parentElement?.id)).toEqual(["working", "thinking"]);
-    expect(getComputedStyle(document.querySelector(".cp-chat-spinner")!).width).toBe("18px");
-    for (const loader of ["orbit-duo", "petals", "morph", "atom", "counter-rings", "radar"] as const) {
+    expect(
+      [...document.querySelectorAll(".cp-chat-spinner")].map(
+        (spinner) => spinner.parentElement?.id,
+      ),
+    ).toEqual(["working", "thinking"]);
+    expect(
+      getComputedStyle(document.querySelector(".cp-chat-spinner")!).width,
+    ).toBe("18px");
+    for (const loader of [
+      "orbit-duo",
+      "petals",
+      "morph",
+      "atom",
+      "counter-rings",
+      "radar",
+    ] as const) {
       appearance.update({ ...defaults, loader });
       expect(document.querySelectorAll(".cp-chat-spinner")).toHaveLength(2);
-      expect(document.querySelectorAll("#working .cp-chat-spinner > i")).toHaveLength(6);
+      expect(
+        document.querySelectorAll("#working .cp-chat-spinner > i"),
+      ).toHaveLength(6);
     }
     appearance.update({ ...defaults, loader: "bb" });
     expect(document.querySelector(".cp-chat-spinner")).toBeNull();
   });
   it("adds and removes chat spinners as working labels arrive and finish", async () => {
     vi.useFakeTimers();
-    document.body.innerHTML = '<div data-thread-window><div id="live" class="mt-4 min-h-7"></div></div>';
+    document.body.innerHTML =
+      '<div data-thread-window><div id="live" class="mt-4 min-h-7"></div></div>';
     const appearance = mountAppearance({ ...defaults, loader: "petals" });
     cleanup = appearance.dispose;
     const row = document.querySelector("#live")!;
@@ -203,7 +217,9 @@ describe("appearance lifecycle", () => {
     expect(icon.classList.contains("cp-sidebar-spinner-original")).toBe(true);
     expect(row.querySelectorAll(".cp-sidebar-spinner")).toHaveLength(1);
     expect(row.querySelectorAll(".cp-sidebar-spinner > i")).toHaveLength(6);
-    expect(chatCss({ ...prefs, chatSpinner: false })).not.toContain(".cp-chat-spinner{");
+    expect(chatCss({ ...prefs, chatSpinner: false })).not.toContain(
+      ".cp-chat-spinner{",
+    );
 
     icon.setAttribute("aria-label", "Unread thread succeeded");
     await settleChanges();
@@ -216,9 +232,18 @@ describe("appearance lifecycle", () => {
 
     appearance.update({ ...prefs, sidebarSpinner: false });
     expect(row.querySelector(".cp-sidebar-spinner")).toBeNull();
-    expect(chatCss({ ...prefs, sidebarSpinner: false })).toContain(".cp-chat-spinner{");
+    expect(chatCss({ ...prefs, sidebarSpinner: false })).toContain(
+      ".cp-chat-spinner{",
+    );
 
-    for (const sidebarLoader of ["orbit-duo", "petals", "morph", "atom", "counter-rings", "radar"] as const) {
+    for (const sidebarLoader of [
+      "orbit-duo",
+      "petals",
+      "morph",
+      "atom",
+      "counter-rings",
+      "radar",
+    ] as const) {
       appearance.update({ ...prefs, sidebarLoader });
       expect(row.querySelectorAll(".cp-sidebar-spinner")).toHaveLength(1);
       expect(row.querySelectorAll(".cp-sidebar-spinner > i")).toHaveLength(6);
@@ -228,7 +253,9 @@ describe("appearance lifecycle", () => {
     expect(chatCss(prefs)).toContain(".cp-chat-spinner{");
     appearance.update({ ...prefs, sidebarLoader: "bb" });
     expect(row.querySelector(".cp-sidebar-spinner")).toBeNull();
-    expect(chatCss({ ...prefs, sidebarLoader: "bb" })).toContain(".cp-chat-spinner{");
+    expect(chatCss({ ...prefs, sidebarLoader: "bb" })).toContain(
+      ".cp-chat-spinner{",
+    );
     appearance.update({ ...prefs, chatSpinner: false, sidebarSpinner: false });
     expect(row.querySelector(".cp-sidebar-spinner")).toBeNull();
   });
@@ -263,10 +290,13 @@ describe("appearance lifecycle", () => {
     const prefs = { ...defaults, imageStacks: true } as const;
     const appearance = mountAppearance({ ...prefs, stackTrigger: "hover" });
     cleanup = appearance.dispose;
-    const button = () => document.querySelector<HTMLButtonElement>(".cp-stack-toggle")!;
+    const button = () =>
+      document.querySelector<HTMLButtonElement>(".cp-stack-toggle")!;
 
     expect(stack.getAttribute("data-picasso-stack-more")).toBe("1");
-    expect(chatCss(prefs)).toContain('content:"+" attr(data-picasso-stack-more)');
+    expect(chatCss(prefs)).toContain(
+      'content:"+" attr(data-picasso-stack-more)',
+    );
 
     stack.dispatchEvent(new MouseEvent("mouseenter"));
     expect(stack.classList.contains("cp-stack-open")).toBe(true);
@@ -296,17 +326,29 @@ describe("appearance lifecycle", () => {
       caution: "⛔︎",
     };
     document.body.innerHTML = `<div data-message-column><div data-markdown-preview>
-      ${Object.keys(icons).map((type) => `<blockquote>[!${type.toUpperCase()}] Example</blockquote>`).join("")}
+      ${Object.keys(icons)
+        .map(
+          (type) => `<blockquote>[!${type.toUpperCase()}] Example</blockquote>`,
+        )
+        .join("")}
       <blockquote>Ordinary quote</blockquote>
       <aside data-callout="WARNING">Native callout</aside>
     </div></div>`;
     const appearance = mountAppearance(defaults);
     cleanup = appearance.dispose;
     for (const [type, icon] of Object.entries(icons)) {
-      expect(document.querySelector(`blockquote[data-picasso-callout="${type}"]`)).not.toBeNull();
-      expect(chatCss(defaults)).toContain(`[data-callout="${type}" i],[data-picasso-callout="${type}"]){--cp-callout-icon:"${icon}"`);
-    expect(chatCss(defaults)).toContain('[data-picasso-callout="warning"]){--cp-callout-icon:"⚠︎";--cp-callout-color:var(--warning,#d97706)');
-    expect(chatCss(defaults)).toContain('[data-picasso-callout="caution"]){--cp-callout-icon:"⛔︎";--cp-callout-color:var(--destructive,#e11d48)');
+      expect(
+        document.querySelector(`blockquote[data-picasso-callout="${type}"]`),
+      ).not.toBeNull();
+      expect(chatCss(defaults)).toContain(
+        `[data-callout="${type}" i],[data-picasso-callout="${type}"]){--cp-callout-icon:"${icon}"`,
+      );
+      expect(chatCss(defaults)).toContain(
+        '[data-picasso-callout="warning"]){--cp-callout-icon:"⚠︎";--cp-callout-color:var(--warning,#d97706)',
+      );
+      expect(chatCss(defaults)).toContain(
+        '[data-picasso-callout="caution"]){--cp-callout-icon:"⛔︎";--cp-callout-color:var(--destructive,#e11d48)',
+      );
     }
     const quote = document.querySelector("blockquote")!;
     quote.textContent = "[!TIP] Edited";
@@ -436,8 +478,7 @@ describe("multi-chat performance", () => {
     expect(document.querySelectorAll(".cp-scroll-rail")).toHaveLength(4);
     const panel = document.createElement("section");
     panel.className = "thread-scrollbar";
-    panel.innerHTML =
-      '<div data-timeline-row-list></div>';
+    panel.innerHTML = "<div data-timeline-row-list></div>";
     document.body.append(panel);
     await settleChanges();
     expect(document.querySelectorAll(".cp-scroll-rail")).toHaveLength(5);
@@ -462,16 +503,22 @@ describe("multi-chat performance", () => {
     document.body.append(preview);
     await settleChanges();
 
-    const rail = document.querySelector<HTMLElement>('[aria-label="Code preview scrollbar"]');
+    const rail = document.querySelector<HTMLElement>(
+      '[aria-label="Code preview scrollbar"]',
+    );
     expect(rail?.classList.contains("cp-scroll-rail")).toBe(true);
     expect(rail?.style.getPropertyValue("--cp-scroll-opacity")).toBe("0.2");
-    expect(rail?.style.getPropertyValue("--cp-scroll-active-opacity")).toBe("0.8");
+    expect(rail?.style.getPropertyValue("--cp-scroll-active-opacity")).toBe(
+      "0.8",
+    );
     expect(preview.classList.contains("cp-scroll-viewport")).toBe(true);
 
     preview.remove();
     await settleChanges();
     expect(rail?.isConnected).toBe(false);
-    expect(document.querySelector('[aria-label="Chat scrollbar"]')).not.toBeNull();
+    expect(
+      document.querySelector('[aria-label="Chat scrollbar"]'),
+    ).not.toBeNull();
   });
   it("uses the same draggable rail for file preview formats", async () => {
     vi.useFakeTimers();
@@ -510,7 +557,9 @@ describe("multi-chat performance", () => {
     )!;
     expect(rail.hidden).toBe(false);
     expect(rail.style.getPropertyValue("--cp-scroll-opacity")).toBe("0.15");
-    expect(rail.style.getPropertyValue("--cp-scroll-active-opacity")).toBe("0.4");
+    expect(rail.style.getPropertyValue("--cp-scroll-active-opacity")).toBe(
+      "0.4",
+    );
     rail.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown" }));
     expect(source.scrollTop).toBe(450);
     expect(chat.scrollTop).toBe(0);
@@ -527,11 +576,16 @@ describe("multi-chat performance", () => {
   });
   it("keeps Monaco's vertical thumb visible only for overflowing files", () => {
     const callbacks: ResizeObserverCallback[] = [];
-    vi.stubGlobal("ResizeObserver", class {
-      constructor(callback: ResizeObserverCallback) { callbacks.push(callback); }
-      observe() {}
-      disconnect() {}
-    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          callbacks.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
     document.body.innerHTML = `
       <div class="monaco-editor"><div class="editor-scrollable">
         <div class="invisible scrollbar vertical"><div class="slider"></div></div>
@@ -556,7 +610,9 @@ describe("multi-chat performance", () => {
     sliderHeight = 80;
     callbacks[0]([], {} as ResizeObserver);
     expect(track.classList.contains("cp-monaco-scrollbar")).toBe(true);
-    expect(document.querySelector(".horizontal.cp-monaco-scrollbar")).toBeNull();
+    expect(
+      document.querySelector(".horizontal.cp-monaco-scrollbar"),
+    ).toBeNull();
     expect(chatCss(prefs)).toContain("opacity:0.15");
     expect(chatCss(prefs)).toContain(".slider.active{opacity:0.4}");
 

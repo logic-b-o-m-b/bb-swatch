@@ -105,7 +105,11 @@ function AppearanceService() {
           if (signal.aborted) return;
           await sdk.theme.set(picassoCodeThemeId);
         }
-        if (!signal.aborted) setActive(appearance.themeId === picassoCodeThemeId || appearance.themeId === legacyPicassoThemeId);
+        if (!signal.aborted)
+          setActive(
+            appearance.themeId === picassoCodeThemeId ||
+              appearance.themeId === legacyPicassoThemeId,
+          );
       } catch {
         if (!signal.aborted) setActive(false);
       }
@@ -193,8 +197,12 @@ function AppearanceService() {
         themeAccents,
         themeGradients,
         themeFileLinkColors,
-        fileLinkColor: themeFileLinkColors[themeVariant] ?? themeFileLinkDefault(themeVariant),
-        ...Object.fromEntries(keptThemeSettings.map((key) => [key, state.prefs[key]])),
+        fileLinkColor:
+          themeFileLinkColors[themeVariant] ??
+          themeFileLinkDefault(themeVariant),
+        ...Object.fromEntries(
+          keptThemeSettings.map((key) => [key, state.prefs[key]]),
+        ),
       });
     };
     const refresh = () => {
@@ -209,7 +217,8 @@ function AppearanceService() {
     };
   }, [rpc]);
   useRealtime("changed", () => refreshRemote());
-  return <style>{`
+  return (
+    <style>{`
     diffs-container {
       --diffs-bg: var(--background) !important;
       --diffs-dark-bg: var(--background) !important;
@@ -222,7 +231,8 @@ function AppearanceService() {
       background-color: var(--background) !important;
     }
     ${chatCodeThemeCss(theme)}
-  `}</style>;
+  `}</style>
+  );
 }
 let refreshRemote = () => {};
 const labels: Record<string, string> = {
@@ -650,11 +660,19 @@ function Preview({
           </span>
         </div>
         <div className="cp-preview" data-cp-preview="">
-          <style>{chatCss({ ...prefs, enabled: true }, "[data-cp-preview]")}</style>
+          <style>
+            {chatCss({ ...prefs, enabled: true }, "[data-cp-preview]")}
+          </style>
           <div className="cp-preview-sidebar-row">
             {prefs.sidebarSpinner && prefs.sidebarLoader !== "bb" ? (
-              <span className="cp-sidebar-spinner" aria-label="Working thread preview" role="img">
-                {Array.from({ length: 6 }, (_, i) => <i key={i} aria-hidden="true" />)}
+              <span
+                className="cp-sidebar-spinner"
+                aria-label="Working thread preview"
+                role="img"
+              >
+                {Array.from({ length: 6 }, (_, i) => (
+                  <i key={i} aria-hidden="true" />
+                ))}
               </span>
             ) : (
               <Icon
@@ -691,12 +709,14 @@ function Preview({
       <div
         className={`cp-preview ${phone ? "cp-phone" : ""}`}
         data-cp-preview=""
-        style={{
-          fontSize: prefs.fontSize,
-          "--cp-preview-tool-line-height": "1.45",
-          "--cp-preview-secondary-size": "0.8em",
-          "--cp-preview-tool-size": `${(prefs.fontSize * (previewPrefs.compactTools ? 12 : 14)) / defaults.fontSize}px`,
-        } as CSSProperties}
+        style={
+          {
+            fontSize: prefs.fontSize,
+            "--cp-preview-tool-line-height": "1.45",
+            "--cp-preview-secondary-size": "0.8em",
+            "--cp-preview-tool-size": `${(prefs.fontSize * (previewPrefs.compactTools ? 12 : 14)) / defaults.fontSize}px`,
+          } as CSSProperties
+        }
       >
         <style>
           {chatCss({ ...previewPrefs, enabled: true }, "[data-cp-preview]")}
@@ -829,7 +849,9 @@ function Preview({
                   {prefs.chatSpinner && (
                     <>
                       <span className="cp-loader">
-                        {Array.from({ length: 6 }, (_, i) => <i key={i} aria-hidden="true" />)}
+                        {Array.from({ length: 6 }, (_, i) => (
+                          <i key={i} aria-hidden="true" />
+                        ))}
                       </span>{" "}
                     </>
                   )}
@@ -842,7 +864,9 @@ function Preview({
                 type="button"
                 className="cp-preview-scroll-latest"
                 aria-label="Scroll to latest event"
-                onClick={() => column.current?.scrollTo({ top: column.current.scrollHeight })}
+                onClick={() =>
+                  column.current?.scrollTo({ top: column.current.scrollHeight })
+                }
               >
                 <Icon name="ArrowDown" className="size-4" aria-hidden />
               </button>
@@ -914,7 +938,8 @@ function Contrasts() {
 function GradientIntensity() {
   const { prefs } = useAppearance();
   const { themeVariant, themeGradientIntensity } = prefs;
-  const value = themeGradientIntensity[themeVariant] ?? defaultGradientIntensity;
+  const value =
+    themeGradientIntensity[themeVariant] ?? defaultGradientIntensity;
   // Saved for the edited palette; 85% is its original strength.
   return (
     <Row title="Intensity">
@@ -1021,7 +1046,8 @@ function OptionalColor({
   );
 }
 function variantColors(prefs: Preferences, variant: ThemeVariant) {
-  const { backgroundColor, panelColor, textColor, accent } = themeVariants[variant];
+  const { backgroundColor, panelColor, textColor, accent } =
+    themeVariants[variant];
   return {
     backgroundColor,
     panelColor,
@@ -1042,11 +1068,17 @@ function CustomColors() {
   };
   const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
   // Accent and file link edits are remembered for the current theme variant.
-  const saveThemeColor = (key: "accentColor" | "fileLinkColor", value: string) => {
-    const record = key === "accentColor" ? "themeAccents" : "themeFileLinkColors";
+  const saveThemeColor = (
+    key: "accentColor" | "fileLinkColor",
+    value: string,
+  ) => {
+    const record =
+      key === "accentColor" ? "themeAccents" : "themeFileLinkColors";
     return save({
       [key]: value,
-      [record]: { [themeVariant]: same(value, themeDefaults[key]) ? null : value },
+      [record]: {
+        [themeVariant]: same(value, themeDefaults[key]) ? null : value,
+      },
       ...(key === "fileLinkColor" ? { fileLinkStyle: "custom" as const } : {}),
     });
   };
@@ -1079,7 +1111,9 @@ function CustomColors() {
             ).map(([key, title]) => (
               <Row key={key} title={title}>
                 <input
-                  aria-label={title.endsWith("color") ? title : title + " color"}
+                  aria-label={
+                    title.endsWith("color") ? title : title + " color"
+                  }
                   type="color"
                   value={prefs[key]}
                   onChange={(e) =>
@@ -1090,10 +1124,13 @@ function CustomColors() {
                 />
                 <code>{prefs[key]}</code>
                 {(key === "accentColor" || key === "fileLinkColor") &&
-                  (remembered[key] || !same(prefs[key], themeDefaults[key])) && (
+                  (remembered[key] ||
+                    !same(prefs[key], themeDefaults[key])) && (
                     <button
                       type="button"
-                      onClick={() => void saveThemeColor(key, themeDefaults[key])}
+                      onClick={() =>
+                        void saveThemeColor(key, themeDefaults[key])
+                      }
                     >
                       Reset to theme default
                     </button>
@@ -1103,8 +1140,16 @@ function CustomColors() {
           </div>
           <h3>Surfaces</h3>
           <div className="cp-colors">
-            <OptionalColor name="sidebarColor" title="Sidebar" token="--sidebar" />
-            <OptionalColor name="raisedColor" title="Menus & cards" token="--popover" />
+            <OptionalColor
+              name="sidebarColor"
+              title="Sidebar"
+              token="--sidebar"
+            />
+            <OptionalColor
+              name="raisedColor"
+              title="Menus & cards"
+              token="--popover"
+            />
             <OptionalColor
               name="lineColor"
               title="Lines"
@@ -1114,10 +1159,26 @@ function CustomColors() {
           </div>
           <h3>Status</h3>
           <div className="cp-colors">
-            <OptionalColor name="successColor" title="Success" token="--success" />
-            <OptionalColor name="warningColor" title="Warning" token="--warning" />
-            <OptionalColor name="dangerColor" title="Danger" token="--destructive" />
-            <OptionalColor name="mergedColor" title="PR merged" token="--pr-merged" />
+            <OptionalColor
+              name="successColor"
+              title="Success"
+              token="--success"
+            />
+            <OptionalColor
+              name="warningColor"
+              title="Warning"
+              token="--warning"
+            />
+            <OptionalColor
+              name="dangerColor"
+              title="Danger"
+              token="--destructive"
+            />
+            <OptionalColor
+              name="mergedColor"
+              title="PR merged"
+              token="--pr-merged"
+            />
             <p className="cp-muted">
               Text versions of these colors are adjusted automatically to stay
               readable (4.5:1) on the background.
@@ -1223,7 +1284,11 @@ function Steps({ onGrouping }: { onGrouping: (grouped: boolean) => void }) {
         title="Step accent"
         description="Color of file names in tool rows and the New divider."
         options={["file", "theme", "custom"]}
-        optionLabels={{ file: "File accent", theme: "Theme accent", custom: "Custom" }}
+        optionLabels={{
+          file: "File accent",
+          theme: "Theme accent",
+          custom: "Custom",
+        }}
       />
       {prefs.stepAccent === "custom" && (
         <Row title="Step accent color">
@@ -1317,11 +1382,14 @@ function Dashboard() {
                 {
                   (
                     {
-                      Typography: "Adjust chat and code fonts, sizes and line height.",
+                      Typography:
+                        "Adjust chat and code fonts, sizes and line height.",
                       Themes: "Choose and customize a palette for BB.",
-                      "Code Themes": "Choose syntax colors for diffs, files and chat.",
+                      "Code Themes":
+                        "Choose syntax colors for diffs, files and chat.",
                       Chat: "Agent replies, your messages, images and working indicator.",
-                      Sidebar: "Choose how working threads appear in the sidebar.",
+                      Sidebar:
+                        "Choose how working threads appear in the sidebar.",
                       Steps: "Keep the work visible and the noise down.",
                       "Rich text": "One style for every part of the answer.",
                       Scrollbar: "Keep your place in the conversation.",
@@ -1400,7 +1468,10 @@ function Dashboard() {
                               themeFileLinkDefault(themeVariant),
                           }
                         : {};
-                    if (!prefs.customColors || themeVariant === prefs.themeVariant)
+                    if (
+                      !prefs.customColors ||
+                      themeVariant === prefs.themeVariant
+                    )
                       return save({ themeVariant, ...slot, ...fileLink });
 
                     const { backgroundColor, panelColor, textColor, accent } =
@@ -1438,7 +1509,9 @@ function Dashboard() {
                       lightVariant,
                       darkVariant,
                       themeGradients,
-                      themeAccents: { [themeVariant]: themeAccents[themeVariant] ?? null },
+                      themeAccents: {
+                        [themeVariant]: themeAccents[themeVariant] ?? null,
+                      },
                       customColors,
                       backgroundColor,
                       panelColor,
@@ -1453,8 +1526,12 @@ function Dashboard() {
                 </ThemePicker>
               )}
               {page === "Code Themes" && <CodeThemePicker />}
-              <fieldset disabled={!current.loaded} hidden={page === "Themes" || page === "Code Themes"}>
-                {page === "Themes" || page === "Code Themes" ? null : page === "Typography" ? (
+              <fieldset
+                disabled={!current.loaded}
+                hidden={page === "Themes" || page === "Code Themes"}
+              >
+                {page === "Themes" || page === "Code Themes" ? null : page ===
+                  "Typography" ? (
                   <Typography />
                 ) : page === "Chat" ? (
                   <>
@@ -1557,7 +1634,8 @@ function Dashboard() {
                     <p className="cp-muted">
                       Active opacity applies when you hover over the scrollbar,
                       focus it with the keyboard or drag it. Inactive opacity
-                      applies the rest of the time. Set 0% to hide the thumb in either state.
+                      applies the rest of the time. Set 0% to hide the thumb in
+                      either state.
                     </p>
                     <p className="cp-muted">
                       The rail supports dragging, track clicks, arrow keys, Page
@@ -1634,7 +1712,11 @@ function Dashboard() {
             {page === "Code Themes" ? (
               <CodeThemePreview />
             ) : (
-              <Preview page={page} target={previewTarget} grouped={previewGrouped} />
+              <Preview
+                page={page}
+                target={previewTarget}
+                grouped={previewGrouped}
+              />
             )}
           </div>
         </main>
@@ -1660,11 +1742,7 @@ function Diagram({
   useEffect(() => {
     let live = true;
     setResult(null);
-    if (
-      usePele &&
-      status === "closed" &&
-      code.length <= 20000
-    )
+    if (usePele && status === "closed" && code.length <= 20000)
       void rpc.call("diagram", { source: code }).then(
         (value) => {
           if (live) setResult(value);
@@ -1697,8 +1775,7 @@ function Diagram({
     observer.observe(document.head, { childList: true, subtree: true });
     return () => observer.disconnect();
   }, [usePele, result]);
-  if (!result || !usePele || !colors)
-    return <Original />;
+  if (!result || !usePele || !colors) return <Original />;
   const [bg, fg, muted, border, surface, accent] = colors.split("|");
   // All content executes in an empty sandbox; external resources and scripts are blocked.
   const doc = `<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><style>body{margin:0;background:${bg};color:${fg};display:grid;place-items:center}svg{max-width:100%;height:auto;--pele-bg:${bg};--pele-fg:${fg};--pele-muted:${muted};--pele-line:${fg};--pele-border:${border};--pele-surface:${surface};--pele-surface-alt:${surface};--pele-accent:${accent};--pele-series-1:${accent}}</style>${result.svg}`;

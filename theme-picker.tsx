@@ -169,7 +169,8 @@ export function ThemePicker({
                       {id === pending ? (
                         <Icon name="Loading" className="animate-spin" />
                       ) : isActive &&
-                        id === (mode === "Light" ? lightVariant : darkVariant) ? (
+                        id ===
+                          (mode === "Light" ? lightVariant : darkVariant) ? (
                         <Icon name="Check" />
                       ) : null}
                     </span>

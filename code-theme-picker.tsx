@@ -6,11 +6,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import type { z } from "zod";
 import type { rpcContract } from "./server";
-import {
-  codeThemes,
-  codeThemeChange,
-  picassoCodeThemeId,
-} from "./code-themes";
+import { codeThemes, codeThemeChange, picassoCodeThemeId } from "./code-themes";
 
 export function CodeThemePicker() {
   const sdk = useSdk();

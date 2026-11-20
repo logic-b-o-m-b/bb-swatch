@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import {
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import type { z } from "zod";
 import { defaults, type Preferences } from "./preferences";
@@ -33,7 +40,10 @@ export async function writeCodeTheme(
   const directory = join(themeRoot, picassoCodeThemeId);
   await mkdir(themeRoot, { recursive: true });
   const entries = await readdir(themeRoot);
-  if (!entries.includes(picassoCodeThemeId) && entries.includes(legacyPicassoThemeId)) {
+  if (
+    !entries.includes(picassoCodeThemeId) &&
+    entries.includes(legacyPicassoThemeId)
+  ) {
     // A two-step rename also changes casing on macOS's usual filesystem.
     const legacy = join(themeRoot, legacyPicassoThemeId);
     const temporary = join(themeRoot, `.picasso-migration-${randomUUID()}`);

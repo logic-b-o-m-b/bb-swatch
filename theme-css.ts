@@ -91,7 +91,8 @@ export function mixAmount(mixed: string, background: string, text: string) {
   for (const i of [1, 3, 5]) {
     const span = channel(text, i) - channel(background, i);
     if (Math.abs(span) < 24) continue; // too close to measure on this channel
-    sum += ((channel(mixed, i) - channel(background, i)) / span) * Math.abs(span);
+    sum +=
+      ((channel(mixed, i) - channel(background, i)) / span) * Math.abs(span);
     weight += Math.abs(span);
   }
   return weight ? Math.min(0.5, Math.max(0, sum / weight)) : undefined;
@@ -161,27 +162,99 @@ const lineTokens = [
   "--sidebar-border",
 ] as const;
 
-type Recipe = { percent: { Light: number; Dark: number }; space: "oklch" | "oklab"; into: "canvas" | "transparent" };
+type Recipe = {
+  percent: { Light: number; Dark: number };
+  space: "oklch" | "oklab";
+  into: "canvas" | "transparent";
+};
 const surfaceRecipes: Record<string, Recipe> = {
-  "--secondary": { percent: { Light: 8, Dark: 13 }, space: "oklch", into: "canvas" },
-  "--accent": { percent: { Light: 8, Dark: 13 }, space: "oklch", into: "canvas" },
-  "--muted": { percent: { Light: 11, Dark: 16 }, space: "oklch", into: "canvas" },
-  "--surface-recessed": { percent: { Light: 6, Dark: 6 }, space: "oklab", into: "transparent" },
-  "--surface-recessed-solid": { percent: { Light: 6, Dark: 6 }, space: "oklab", into: "canvas" },
-  "--surface-recessed-soft-solid": { percent: { Light: 4.2, Dark: 4.2 }, space: "oklch", into: "canvas" },
-  "--surface-raised": { percent: { Light: 2.5, Dark: 2.5 }, space: "oklab", into: "transparent" },
-  "--surface-raised-solid": { percent: { Light: 2.5, Dark: 2.5 }, space: "oklab", into: "canvas" },
-  "--state-hover": { percent: { Light: 5.9, Dark: 13.8 }, space: "oklab", into: "transparent" },
-  "--state-active": { percent: { Light: 11.8, Dark: 22.5 }, space: "oklab", into: "transparent" },
-  "--sidebar": { percent: { Light: 2.2, Dark: 4.3 }, space: "oklch", into: "canvas" },
-  "--sidebar-accent": { percent: { Light: 8, Dark: 12 }, space: "oklch", into: "canvas" },
+  "--secondary": {
+    percent: { Light: 8, Dark: 13 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--accent": {
+    percent: { Light: 8, Dark: 13 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--muted": {
+    percent: { Light: 11, Dark: 16 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--surface-recessed": {
+    percent: { Light: 6, Dark: 6 },
+    space: "oklab",
+    into: "transparent",
+  },
+  "--surface-recessed-solid": {
+    percent: { Light: 6, Dark: 6 },
+    space: "oklab",
+    into: "canvas",
+  },
+  "--surface-recessed-soft-solid": {
+    percent: { Light: 4.2, Dark: 4.2 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--surface-raised": {
+    percent: { Light: 2.5, Dark: 2.5 },
+    space: "oklab",
+    into: "transparent",
+  },
+  "--surface-raised-solid": {
+    percent: { Light: 2.5, Dark: 2.5 },
+    space: "oklab",
+    into: "canvas",
+  },
+  "--state-hover": {
+    percent: { Light: 5.9, Dark: 13.8 },
+    space: "oklab",
+    into: "transparent",
+  },
+  "--state-active": {
+    percent: { Light: 11.8, Dark: 22.5 },
+    space: "oklab",
+    into: "transparent",
+  },
+  "--sidebar": {
+    percent: { Light: 2.2, Dark: 4.3 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--sidebar-accent": {
+    percent: { Light: 8, Dark: 12 },
+    space: "oklch",
+    into: "canvas",
+  },
 };
 const lineRecipes: Record<string, Recipe> = {
-  "--border": { percent: { Light: 14, Dark: 19.4 }, space: "oklch", into: "canvas" },
-  "--border-hairline": { percent: { Light: 14.7, Dark: 21 }, space: "oklch", into: "canvas" },
-  "--border-seam": { percent: { Light: 9.5, Dark: 11 }, space: "oklch", into: "canvas" },
-  "--input": { percent: { Light: 29.5, Dark: 32.6 }, space: "oklch", into: "canvas" },
-  "--sidebar-border": { percent: { Light: 14, Dark: 18.1 }, space: "oklch", into: "canvas" },
+  "--border": {
+    percent: { Light: 14, Dark: 19.4 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--border-hairline": {
+    percent: { Light: 14.7, Dark: 21 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--border-seam": {
+    percent: { Light: 9.5, Dark: 11 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--input": {
+    percent: { Light: 29.5, Dark: 32.6 },
+    space: "oklch",
+    into: "canvas",
+  },
+  "--sidebar-border": {
+    percent: { Light: 14, Dark: 18.1 },
+    space: "oklch",
+    into: "canvas",
+  },
 };
 
 function recipe({ percent, space, into }: Recipe, mode: Mode, scale: number) {
@@ -238,11 +311,20 @@ export function resolveVariantTokens(
 
   // Chat gradients: the palette alphas are the 85% point of the intensity scale.
   for (const name of ["--picasso-glow-primary", "--picasso-glow-secondary"]) {
-    const glow = /^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/.exec(tokens.get(name) ?? "");
+    const glow = /^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/.exec(
+      tokens.get(name) ?? "",
+    );
     if (!glow) continue;
-    const strength = prefs.themeGradientIntensity[variant] ?? defaultGradientIntensity;
-    const alpha = Math.min(1, (Number(glow[4]) * strength) / defaultGradientIntensity);
-    tokens.set(name, `rgba(${glow[1]}, ${glow[2]}, ${glow[3]}, ${Math.round(alpha * 1000) / 1000})`);
+    const strength =
+      prefs.themeGradientIntensity[variant] ?? defaultGradientIntensity;
+    const alpha = Math.min(
+      1,
+      (Number(glow[4]) * strength) / defaultGradientIntensity,
+    );
+    tokens.set(
+      name,
+      `rgba(${glow[1]}, ${glow[2]}, ${glow[3]}, ${Math.round(alpha * 1000) / 1000})`,
+    );
   }
 
   // The palette's own line color, captured before custom colors apply.
@@ -290,7 +372,8 @@ export function resolveVariantTokens(
   }
 
   // Sidebar surface choice, then the explicit custom color.
-  if (prefs.sidebarSurface === "canvas") tokens.set("--sidebar", "var(--canvas)");
+  if (prefs.sidebarSurface === "canvas")
+    tokens.set("--sidebar", "var(--canvas)");
   if (prefs.sidebarSurface === "panel") tokens.set("--sidebar", panel);
   if (custom && prefs.sidebarColor) tokens.set("--sidebar", prefs.sidebarColor);
   if (custom && prefs.raisedColor) {
@@ -300,8 +383,14 @@ export function resolveVariantTokens(
   if (custom && prefs.lineColor) {
     for (const name of ["--border", "--border-hairline", "--sidebar-border"])
       tokens.set(name, prefs.lineColor);
-    tokens.set("--border-seam", `color-mix(in oklch, ${prefs.lineColor} 65%, var(--canvas))`);
-    tokens.set("--input", `color-mix(in oklch, ${prefs.lineColor} 80%, var(--ink))`);
+    tokens.set(
+      "--border-seam",
+      `color-mix(in oklch, ${prefs.lineColor} 65%, var(--canvas))`,
+    );
+    tokens.set(
+      "--input",
+      `color-mix(in oklch, ${prefs.lineColor} 80%, var(--ink))`,
+    );
   }
 
   // Status colors: fills from the palette or custom colors; every text variant
@@ -314,29 +403,44 @@ export function resolveVariantTokens(
   if (isHex(success)) {
     tokens.set("--success", success.toLowerCase());
     const current = tokens.get("--success-foreground");
-    const base = custom && prefs.successColor ? success : isHex(current) ? current : success;
+    const base =
+      custom && prefs.successColor
+        ? success
+        : isHex(current)
+          ? current
+          : success;
     tokens.set("--success-foreground", readableOn(base, background));
   }
   if (isHex(warning)) {
     tokens.set("--warning", warning.toLowerCase());
     const current = tokens.get("--warning-text");
-    const base = custom && prefs.warningColor ? warning : isHex(current) ? current : warning;
+    const base =
+      custom && prefs.warningColor
+        ? warning
+        : isHex(current)
+          ? current
+          : warning;
     tokens.set("--warning-text", readableOn(base, background));
   }
   if (isHex(danger)) {
     tokens.set("--destructive", danger.toLowerCase());
     tokens.set("--destructive-foreground", onFill(danger, "Dark"));
     const current = tokens.get("--destructive-text");
-    const base = custom && prefs.dangerColor ? danger : isHex(current) ? current : danger;
+    const base =
+      custom && prefs.dangerColor ? danger : isHex(current) ? current : danger;
     tokens.set("--destructive-text", readableOn(base, background));
   }
   if (custom && prefs.mergedColor)
     tokens.set("--pr-merged", readableOn(prefs.mergedColor, background, 3));
 
   // Steps: accent for tool/timeline rows.
-  if (prefs.stepAccent === "theme") tokens.set("--timeline-accent", "var(--primary)");
+  if (prefs.stepAccent === "theme")
+    tokens.set("--timeline-accent", "var(--primary)");
   if (prefs.stepAccent === "custom")
-    tokens.set("--timeline-accent", readableOn(prefs.stepAccentColor, background, 3));
+    tokens.set(
+      "--timeline-accent",
+      readableOn(prefs.stepAccentColor, background, 3),
+    );
 
   return tokens;
 }
@@ -349,11 +453,23 @@ function quoteFont(font: string, fallback: string) {
 export function fontTokens(prefs: Preferences): Declarations {
   const fonts: Declarations = new Map();
   if (prefs.appFonts && prefs.font)
-    fonts.set("--font-sans", quoteFont(prefs.font, '"Inter Variable", Inter, sans-serif'));
+    fonts.set(
+      "--font-sans",
+      quoteFont(prefs.font, '"Inter Variable", Inter, sans-serif'),
+    );
   if (prefs.appFonts && prefs.codeFont)
-    fonts.set("--font-mono", quoteFont(prefs.codeFont, "ui-monospace, SFMono-Regular, Menlo, monospace"));
+    fonts.set(
+      "--font-mono",
+      quoteFont(
+        prefs.codeFont,
+        "ui-monospace, SFMono-Regular, Menlo, monospace",
+      ),
+    );
   if (prefs.terminalFont)
-    fonts.set("--font-terminal", quoteFont(prefs.terminalFont, "ui-monospace, Menlo, monospace"));
+    fonts.set(
+      "--font-terminal",
+      quoteFont(prefs.terminalFont, "ui-monospace, Menlo, monospace"),
+    );
   return fonts;
 }
 
