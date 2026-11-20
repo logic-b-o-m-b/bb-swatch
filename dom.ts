@@ -1,6 +1,7 @@
 import type { Preferences } from "./preferences";
 import { mountDeferredReplies } from "./deferred-replies";
 import { chatCss } from "./styles";
+import { chatWorkingRows } from "./sidebar-spinners";
 
 let scrollbarId = 0;
 const sidebarWorkingIcon = '[aria-label="Thread working"]:not([data-picasso-owned])';
@@ -437,6 +438,21 @@ export function mountAppearance(initial: Preferences) {
           owned.delete(button);
         });
       }
+    if (prefs.chatSpinner && prefs.loader !== "bb")
+      for (const row of select(root, chatWorkingRows)) {
+        if (cleanups.has(row)) continue;
+        const spinner = own(document.createElement("span"));
+        spinner.className = "cp-chat-spinner";
+        spinner.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < 6; i++) spinner.append(document.createElement("i"));
+        row.classList.add("cp-chat-spinner-host");
+        row.prepend(spinner);
+        cleanups.set(row, () => {
+          row.classList.remove("cp-chat-spinner-host");
+          spinner.remove();
+          owned.delete(spinner);
+        });
+      }
     if (prefs.sidebarSpinner && prefs.sidebarLoader !== "bb")
       for (const original of select(root, sidebarWorkingIcon)) {
         if (cleanups.has(original)) continue;
@@ -444,7 +460,11 @@ export function mountAppearance(initial: Preferences) {
         spinner.className = "cp-sidebar-spinner";
         spinner.setAttribute("role", "img");
         spinner.setAttribute("aria-label", "Thread working");
-        spinner.textContent = prefs.sidebarLoader === "sparkle" ? "✳" : "";
+        for (let i = 0; i < 6; i++) {
+          const part = document.createElement("i");
+          part.setAttribute("aria-hidden", "true");
+          spinner.append(part);
+        }
         original.classList.add("cp-sidebar-spinner-original");
         original.after(spinner);
         cleanups.set(original, () => {
@@ -456,7 +476,7 @@ export function mountAppearance(initial: Preferences) {
   }
   function prune() {
     for (const [node, dispose] of cleanups)
-      if (!node.isConnected) {
+      if (!node.isConnected || (node instanceof Element && node.classList.contains("cp-chat-spinner-host") && !node.matches(chatWorkingRows))) {
         dispose();
         cleanups.delete(node);
       }
@@ -479,7 +499,7 @@ export function mountAppearance(initial: Preferences) {
       }, 100);
   }
   const relevant =
-    `[data-message-column],.thread-scrollbar,[data-timeline-row-list],[data-timeline-file-diff],${codeScrollViewport},${fileScrollViewport},${monacoScrollbar},${sidebarWorkingIcon}`;
+    `[data-message-column],.thread-scrollbar,[data-timeline-row-list],[data-timeline-file-diff],${codeScrollViewport},${fileScrollViewport},${monacoScrollbar},${sidebarWorkingIcon},${chatWorkingRows}`;
   const observer = new MutationObserver((records) => {
     if (!prefs.enabled) return;
     let removed = false;
@@ -490,6 +510,8 @@ export function mountAppearance(initial: Preferences) {
           : record.target.parentElement;
       if (target?.closest("[data-picasso-owned]")) continue;
       if (record.type === "attributes") {
+        const chatRow = target?.closest(`${chatWorkingRows},.cp-chat-spinner-host`);
+        if (chatRow) dirty.add(chatRow);
         if (record.attributeName === "data-file-preview-scroll-container") {
           if (target) dirty.add(target);
           continue;
@@ -510,6 +532,8 @@ export function mountAppearance(initial: Preferences) {
       );
       if (record.type !== "characterData" && !changed.length) continue;
       removed ||= record.removedNodes.length > 0;
+      const chatRow = target?.closest(`${chatWorkingRows},.cp-chat-spinner-host`);
+      if (chatRow) dirty.add(chatRow);
       const enclosing = target?.closest(`[data-message-column],${monacoScrollbar}`);
       if (enclosing) dirty.add(enclosing);
       else {
@@ -568,7 +592,7 @@ export function mountAppearance(initial: Preferences) {
           subtree: true,
           characterData: true,
           attributes: true,
-          attributeFilter: ["aria-label", "data-file-preview-scroll-container"],
+          attributeFilter: ["aria-label", "role", "data-file-preview-scroll-container"],
         });
       else observer.disconnect();
     }

@@ -1,4 +1,5 @@
 import type { Preferences } from "./preferences";
+import { sidebarSpinnerCss } from "./sidebar-spinners";
 /** Only validated preferences reach this builder. Font strings cannot contain CSS syntax. */
 export function chatCss(p: Preferences, scope = "html[data-picasso]") {
   if (!p.enabled) return "";
@@ -11,23 +12,20 @@ export function chatCss(p: Preferences, scope = "html[data-picasso]") {
   // BB renders a plain status row or an expandable reasoning header outside the timeline rows.
   const thread = `${scope} [data-thread-window]`;
   const scrollToLatest = `${thread} button[aria-label="Scroll to latest event"],${scope} .cp-preview-scroll-latest`;
-  const workingRow = `${thread} div.mt-4.min-h-7:has(>span.animate-shine:not([role]))`;
-  const thinkingRow = `${thread} [class~="group/timeline-row"]>button.min-h-7:has(.animate-shine):not([data-timeline-row-id] *)`;
-  const chatSpinner = `${workingRow}::before,${thinkingRow}::before`;
+  const chatSpinner = `${scope} .cp-chat-spinner`;
   const showChatSpinner = p.chatSpinner && p.loader !== "bb";
   const sidebarSpinner = `${scope} .cp-sidebar-spinner`;
+  const sidebarRotationScale = p.sidebarLoader === "bb" || p.sidebarLoader === "matrix" ? 1 : 2;
   const previewSpinner = `${scope} .cp-loader`;
   const spinner = showChatSpinner ? `${previewSpinner},${chatSpinner}` : previewSpinner;
   const spinnerStyle = {
     bb: "border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;border-radius:50%",
-    sparkle: "",
     spokes: "border:2px dashed currentColor;border-radius:50%",
-    orb: "border-radius:50%;background:radial-gradient(circle at 30% 30%,var(--primary),transparent);animation:cp-pulse 1.6s ease-in-out infinite",
     matrix: "background:radial-gradient(circle,currentColor 1px,transparent 2px) 0 0/5px 5px;animation:cp-pulse 1s infinite",
     snake: "border:2px solid transparent;border-top-color:currentColor;border-right-color:currentColor;border-radius:50%",
   };
-  const spinnerRule = (selector: string, kind: Preferences["loader"]) =>
-    `${selector}{display:inline-block;box-sizing:border-box;width:${p.loaderSize}px;height:${p.loaderSize}px;color:var(--primary);vertical-align:middle;animation:cp-spin 1.5s linear infinite;${spinnerStyle[kind]}}`;
+  const spinnerRule = (selector: string, kind: Preferences["loader"] | Preferences["sidebarLoader"], rotationScale = 1) =>
+    `${selector}{display:inline-block;box-sizing:border-box;width:${p.loaderSize}px;height:${p.loaderSize}px;color:var(--primary);vertical-align:middle;animation:cp-spin ${1.5 * rotationScale}s linear infinite;${spinnerStyle[kind as keyof typeof spinnerStyle] ?? "animation:none"}}`;
   const callout = " :is([data-callout],[data-picasso-callout])";
   const calloutIcons = {
     note: "ⓘ",
@@ -77,9 +75,12 @@ ${scope} .cp-stack:not(.cp-stack-open){position:relative;width:fit-content;max-w
 ${scope} .cp-stack:not(.cp-stack-open)[data-picasso-stack-more]::after,${scope} .cp-stack-count{content:"+" attr(data-picasso-stack-more);position:absolute;right:18px;bottom:16px;z-index:1;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--background) 82%,transparent);border:1px solid var(--border);color:var(--foreground);font-size:13px;font-weight:600;line-height:18px;pointer-events:none;backdrop-filter:blur(6px)}
 ${scope} .cp-stack-toggle{font-size:12px;color:var(--primary);cursor:pointer}
 ${spinnerRule(spinner, p.loader)}
-${spinnerRule(sidebarSpinner, p.sidebarLoader)}
+${sidebarSpinnerCss(previewSpinner, p.loader, p.loaderSize)}
+${showChatSpinner ? sidebarSpinnerCss(chatSpinner, p.loader, p.loaderSize) : ""}
+${spinnerRule(sidebarSpinner, p.sidebarLoader, sidebarRotationScale)}
+${sidebarSpinnerCss(sidebarSpinner, p.sidebarLoader, p.loaderSize, sidebarRotationScale)}
 ${p.sidebarLoader === "matrix" ? `${sidebarSpinner}{animation-duration:1.5s}` : ""}
-${showChatSpinner ? `${chatSpinner}{content:"${p.loader === "sparkle" ? "✳" : ""}" / "";flex:none;margin-inline-end:0.5rem;pointer-events:none}` : ""}
+${showChatSpinner ? `${chatSpinner}{flex:none;margin-inline-end:0.5rem;pointer-events:none}` : ""}
 ${scope} .cp-sidebar-spinner-original{display:none!important}
 ${scope} .cp-sidebar-spinner{flex:none;pointer-events:none}
 ${rule(" blockquote", p.quote === "card" ? "border:0;border-radius:8px;background:var(--muted);padding:14px 18px" : p.quote === "italic" ? "border:0;font-style:italic;padding:4px 20px" : "border-left:3px solid var(--primary);padding:4px 16px")}
@@ -118,7 +119,7 @@ ${scope} .monaco-editor .editor-scrollable > .cp-monaco-scrollbar > .slider{widt
 ${scope} .monaco-editor .editor-scrollable > .cp-monaco-scrollbar:hover > .slider,${scope} .monaco-editor .editor-scrollable > .cp-monaco-scrollbar > .slider.active{opacity:${p.activeScrollbarOpacity}}
 @media(prefers-reduced-motion:reduce){${scope} .monaco-editor .editor-scrollable > .cp-monaco-scrollbar > .slider{transition:none}}` : ""}
 @keyframes cp-spin{to{transform:rotate(360deg)}}@keyframes cp-pulse{50%{opacity:.3;transform:scale(.8)}}
-@media(prefers-reduced-motion:reduce){${spinner},${sidebarSpinner}{animation:none}}
+@media(prefers-reduced-motion:reduce){${spinner},${previewSpinner} i,${chatSpinner} i,${sidebarSpinner},${sidebarSpinner} i{animation:none!important}}
 ${!p.phoneRows ? `@media(max-width:719px){${toolRows}{opacity:1!important}${toolHeader}{min-height:0;font-size:var(--cp-preview-tool-size,14px)!important;line-height:var(--cp-preview-tool-line-height,20px)!important}}` : ""}
 `;
 }

@@ -2,6 +2,13 @@
 
 ## 0.4.0 — 2026-11-20
 
+- Default both spinners to enabled, with Matrix in the sidebar and Morph in chat.
+
+- Sidebar: halve rotation speed for custom spinners except Matrix. BB and Matrix keep their tempo; chat spinners and pulse animations are unchanged.
+
+- Chat uses the same loader set and animations as the sidebar, with independent selections. Retired chat Orb and Sparkle selections fall back to BB.
+- Sidebar loaders: add Orbit duo, Petals, Morph, Atom, Counter rings and Radar with rotation and pulsing; remove Orb and Sparkle from the sidebar (saved selections fall back to BB).
+
 - Themes → **Surfaces & lines**: keep each palette's own surface and line colors (**Picasso palette**, default) or let BB derive them from text and background (**BB derived**, optionally stronger or softer).
 - Custom colors gain optional **Sidebar**, **Menus & cards** and **Lines** colors, plus **Success**, **Warning**, **Danger** and **PR merged**. "auto" keeps the palette value; they are cleared with the other custom colors when the edited palette changes.
 - Status text colors (`--success-foreground`, `--warning-text`, `--destructive-text`) are always adjusted to at least 4.5:1 on the background; `--destructive-foreground` follows the fill.
@@ -9,6 +16,8 @@
 - Sidebar: **Sidebar background** (Auto, Same as chat, Panels color).
 - Steps: **Step accent** (File accent, Theme accent, Custom) drives `--timeline-accent` — file names in tool rows and the New divider.
 - Chat styling uses BB's intended tokens: prompt bubbles and code blocks use `--border-seam`, separators `--border-hairline` (identical to before with Picasso palette lines).
+- Themes → **Gradient intensity** (0–100%) under Chat gradients, saved per palette like accents. 85% is each palette's original strength; Restore defaults keeps it.
+- Custom colors keep the palette's line color and strength (moved with the custom background and text) instead of a fixed 22% text mix, so lines no longer get stronger when custom colors are switched on.
 - Restore defaults keeps Surfaces, Lines and Sidebar background along with palettes and accents.
 
 ## 0.3.0 — 2026-11-20

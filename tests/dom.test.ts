@@ -150,31 +150,47 @@ describe("appearance lifecycle", () => {
     const style = document.querySelector<HTMLStyleElement>(
       "style[data-picasso-owned]",
     )!;
-    const spinnerRule = [...style.sheet!.cssRules].find(
-      (rule): rule is CSSStyleRule =>
-        "selectorText" in rule &&
-        typeof rule.selectorText === "string" &&
-        rule.selectorText.includes("::before"),
-    )!;
-    expect(spinnerRule.style.width).toBe("18px");
-    expect(spinnerRule.style.animation).toContain("cp-pulse");
-    const labels = spinnerRule.selectorText
-      .split(",")
-      .filter((selector) => selector.endsWith("::before"))
-      .map((selector) => selector.replace("::before", ""));
-    expect(
-      [...document.querySelectorAll(labels.join(","))].map((row) => row.id),
-    ).toEqual(["working", "thinking"]);
+    expect([...document.querySelectorAll(".cp-chat-spinner")].map((spinner) => spinner.parentElement?.id)).toEqual(["working", "thinking"]);
+    expect(getComputedStyle(document.querySelector(".cp-chat-spinner")!).width).toBe("18px");
+    for (const loader of ["orbit-duo", "petals", "morph", "atom", "counter-rings", "radar"] as const) {
+      appearance.update({ ...defaults, loader });
+      expect(document.querySelectorAll(".cp-chat-spinner")).toHaveLength(2);
+      expect(document.querySelectorAll("#working .cp-chat-spinner > i")).toHaveLength(6);
+    }
     appearance.update({ ...defaults, loader: "bb" });
-    expect(style.textContent).not.toContain(".animate-shine");
+    expect(document.querySelector(".cp-chat-spinner")).toBeNull();
   });
+  it("adds and removes chat spinners as working labels arrive and finish", async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div data-thread-window><div id="live" class="mt-4 min-h-7"></div></div>';
+    const appearance = mountAppearance({ ...defaults, loader: "petals" });
+    cleanup = appearance.dispose;
+    const row = document.querySelector("#live")!;
+    row.innerHTML = '<span class="animate-shine">Working…</span>';
+    await settleChanges();
+    expect(row.querySelectorAll(".cp-chat-spinner")).toHaveLength(1);
+    row.querySelector(".animate-shine")!.setAttribute("role", "status");
+    await settleChanges();
+    expect(row.querySelector(".cp-chat-spinner")).toBeNull();
+    row.querySelector(".animate-shine")!.removeAttribute("role");
+    await settleChanges();
+    expect(row.querySelectorAll(".cp-chat-spinner")).toHaveLength(1);
+    appearance.update({ ...defaults, loader: "radar", chatSpinner: false });
+    expect(row.querySelector(".cp-chat-spinner")).toBeNull();
+    appearance.update({ ...defaults, loader: "radar" });
+    expect(row.querySelectorAll(".cp-chat-spinner")).toHaveLength(1);
+    row.querySelector(".animate-shine")!.remove();
+    await settleChanges();
+    expect(row.querySelector(".cp-chat-spinner")).toBeNull();
+  });
+
   it("toggles chat and sidebar spinners independently as the thread status changes", async () => {
     vi.useFakeTimers();
     document.body.innerHTML = '<aside><div id="thread-row"></div></aside>';
     const prefs = {
       ...defaults,
       loader: "matrix",
-      sidebarLoader: "sparkle",
+      sidebarLoader: "petals",
     } as const;
     const appearance = mountAppearance({ ...prefs, chatSpinner: false });
     cleanup = appearance.dispose;
@@ -186,8 +202,8 @@ describe("appearance lifecycle", () => {
     await settleChanges();
     expect(icon.classList.contains("cp-sidebar-spinner-original")).toBe(true);
     expect(row.querySelectorAll(".cp-sidebar-spinner")).toHaveLength(1);
-    expect(row.querySelector(".cp-sidebar-spinner")?.textContent).toBe("✳");
-    expect(chatCss({ ...prefs, chatSpinner: false })).not.toContain(".animate-shine");
+    expect(row.querySelectorAll(".cp-sidebar-spinner > i")).toHaveLength(6);
+    expect(chatCss({ ...prefs, chatSpinner: false })).not.toContain(".cp-chat-spinner{");
 
     icon.setAttribute("aria-label", "Unread thread succeeded");
     await settleChanges();
@@ -200,14 +216,19 @@ describe("appearance lifecycle", () => {
 
     appearance.update({ ...prefs, sidebarSpinner: false });
     expect(row.querySelector(".cp-sidebar-spinner")).toBeNull();
-    expect(chatCss({ ...prefs, sidebarSpinner: false })).toContain(".animate-shine");
+    expect(chatCss({ ...prefs, sidebarSpinner: false })).toContain(".cp-chat-spinner{");
 
+    for (const sidebarLoader of ["orbit-duo", "petals", "morph", "atom", "counter-rings", "radar"] as const) {
+      appearance.update({ ...prefs, sidebarLoader });
+      expect(row.querySelectorAll(".cp-sidebar-spinner")).toHaveLength(1);
+      expect(row.querySelectorAll(".cp-sidebar-spinner > i")).toHaveLength(6);
+    }
     appearance.update(prefs);
     expect(row.querySelectorAll(".cp-sidebar-spinner")).toHaveLength(1);
-    expect(chatCss(prefs)).toContain(".animate-shine");
+    expect(chatCss(prefs)).toContain(".cp-chat-spinner{");
     appearance.update({ ...prefs, sidebarLoader: "bb" });
     expect(row.querySelector(".cp-sidebar-spinner")).toBeNull();
-    expect(chatCss({ ...prefs, sidebarLoader: "bb" })).toContain(".animate-shine");
+    expect(chatCss({ ...prefs, sidebarLoader: "bb" })).toContain(".cp-chat-spinner{");
     appearance.update({ ...prefs, chatSpinner: false, sidebarSpinner: false });
     expect(row.querySelector(".cp-sidebar-spinner")).toBeNull();
   });

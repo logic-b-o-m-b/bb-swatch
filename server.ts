@@ -40,8 +40,9 @@ export default function plugin(bb: BbPluginApi) {
     );
   const read = async () => {
     const stored = await readStored();
-    if (stored.loader === "ring") stored.loader = "bb";
+    if (["ring", "orb", "sparkle"].includes(String(stored.loader))) stored.loader = "bb";
     if (stored.sidebarLoader === undefined) stored.sidebarLoader = stored.loader;
+    if (stored.sidebarLoader === "orb" || stored.sidebarLoader === "sparkle") stored.sidebarLoader = "bb";
     // Before 0.3 one variant chose both the palette and BB's mode. Keep it as
     // the palette for its own mode; the other mode starts from Picasso's.
     const legacy = preferencesSchema.shape.themeVariant.safeParse(stored.themeVariant).data;
@@ -50,7 +51,14 @@ export default function plugin(bb: BbPluginApi) {
       if (stored[key] === undefined) stored[key] = legacy;
     }
     // Retire only the removed features; preserve all remaining preferences.
-    const retired = new Set(["window", "width", "iconSet", "themeBackgrounds", "clampPrompts"]);
+    const retired = new Set([
+      "window",
+      "width",
+      "iconSet",
+      "themeBackgrounds",
+      "clampPrompts",
+      "gradientIntensity", // briefly global in 0.4.0 development; now per palette
+    ]);
     return preferencesSchema.parse(
       Object.fromEntries(
         Object.entries(stored).filter(([key]) => !retired.has(key)),

@@ -803,6 +803,14 @@
 .cp-theme-header {
   margin-bottom: 18px;
 }
+/* Related rows shown as one section: no divider between them. */
+.cp-setting-group > .cp-setting:not(:last-child) {
+  border-bottom: 0;
+  padding-bottom: 4px;
+}
+.cp-setting-group > .cp-setting + .cp-setting {
+  padding-top: 4px;
+}
 .cp-contrasts {
   display: flex;
   flex-wrap: wrap;

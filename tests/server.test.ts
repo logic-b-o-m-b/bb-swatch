@@ -3,6 +3,31 @@ import { createFakePluginHost } from "@get-bb/plugin-sdk/testing";
 import plugin from "../server";
 import { defaults } from "../preferences";
 describe("preferences", () => {
+  it.each(["orb", "sparkle"])("migrates retired sidebar %s without losing preferences", async (sidebarLoader) => {
+    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    try {
+      await bb.storage.kv.set("preferences", { sidebarLoader, loader: "matrix", fontSize: 18 });
+      plugin(bb);
+      expect(await harness.behavior.callRpc("get", null)).toMatchObject({ sidebarLoader: "bb", loader: "matrix", fontSize: 18 });
+      await harness.behavior.callRpc("update", { sidebarLoader: "petals" });
+      const next = await harness.lifecycle.reload(plugin);
+      expect(await next.harness.behavior.callRpc("get", null)).toMatchObject({ sidebarLoader: "petals", loader: "matrix", fontSize: 18 });
+    } finally {
+      await harness.lifecycle.dispose();
+    }
+  });
+
+  it.each(["orb", "sparkle"])("migrates retired chat %s and preserves the sidebar choice", async (loader) => {
+    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    try {
+      await bb.storage.kv.set("preferences", { loader, sidebarLoader: "petals", fontSize: 18 });
+      plugin(bb);
+      expect(await harness.behavior.callRpc("get", null)).toMatchObject({ loader: "bb", sidebarLoader: "petals", fontSize: 18 });
+    } finally {
+      await harness.lifecycle.dispose();
+    }
+  });
+
   it("uses the saved loader for existing sidebars and allows an independent choice", async () => {
     const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
     try {
@@ -12,14 +37,14 @@ describe("preferences", () => {
         loader: "matrix",
         sidebarLoader: "matrix",
       });
-      await harness.behavior.callRpc("update", { loader: "orb" });
+      await harness.behavior.callRpc("update", { loader: "atom" });
       expect(await harness.behavior.callRpc("get", null)).toMatchObject({
-        loader: "orb",
+        loader: "atom",
         sidebarLoader: "matrix",
       });
       await harness.behavior.callRpc("update", { sidebarLoader: "snake" });
       expect(await harness.behavior.callRpc("get", null)).toMatchObject({
-        loader: "orb",
+        loader: "atom",
         sidebarLoader: "snake",
       });
     } finally {
@@ -59,6 +84,8 @@ describe("preferences", () => {
       await plugin(bb);
       expect(await harness.behavior.callRpc("get", null)).toEqual({
         ...defaults,
+        loader: "bb",
+        sidebarLoader: "bb",
         fontSize: 17,
       });
       await expect(

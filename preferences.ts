@@ -21,8 +21,11 @@ const hex = z
   .regex(/^#[0-9a-fA-F]{6}$/)
   .toLowerCase();
 const optionalHex = z.union([hex, z.literal("")]).default("");
+const intensity = z.number().min(0).max(1);
+export const defaultGradientIntensity = 0.85;
 
-export const loaderOptions = ["bb", "sparkle", "spokes", "orb", "matrix", "snake"] as const;
+export const loaderOptions = ["bb", "spokes", "matrix", "snake", "orbit-duo", "petals", "morph", "atom", "counter-rings", "radar"] as const;
+export const sidebarLoaderOptions = loaderOptions;
 
 export const preferencesSchema = z
   .object({
@@ -33,6 +36,8 @@ export const preferencesSchema = z
     lightVariant: lightVariantSchema.default("devstack-light"),
     darkVariant: darkVariantSchema.default("devstack-dark"),
     themeGradients: z.boolean().default(true),
+    // Per palette; a missing entry means 0.85, the palettes' original strength.
+    themeGradientIntensity: z.partialRecord(themeVariantSchema, intensity).default({}),
     themeAccents: z.partialRecord(themeVariantSchema, accentHex).default({}),
     themeFileLinkColors: z.partialRecord(themeVariantSchema, accentHex).default({}),
     diagrams: z.enum(["bb", "pele"]).default("bb"),
@@ -65,8 +70,8 @@ export const preferencesSchema = z
       .default("large"),
     imageStacks: z.boolean().default(false),
     stackTrigger: z.enum(["hover", "click"]).default("click"),
-    loader: z.enum(loaderOptions).default("bb"),
-    sidebarLoader: z.enum(loaderOptions).default("bb"),
+    loader: z.enum(loaderOptions).default("morph"),
+    sidebarLoader: z.enum(sidebarLoaderOptions).default("matrix"),
     accentScrollToLatestBorder: z.boolean().default(true),
     deferAssistantReplies: z.boolean().default(false),
     chatSpinner: z.boolean().default(true),
@@ -134,10 +139,14 @@ export const patchSchema = z
     themeFileLinkColors: z
       .partialRecord(themeVariantSchema, accentHex.nullable())
       .optional(),
+    themeGradientIntensity: z
+      .partialRecord(themeVariantSchema, intensity.nullable())
+      .optional(),
   })
   .strict();
 /** Theme-level settings that "Restore defaults" keeps, besides palettes and accents. */
 export const keptThemeSettings = [
+  "themeGradientIntensity",
   "surfaceDepth",
   "lineStrength",
   "sidebarSurface",
@@ -146,6 +155,7 @@ export const keptThemeSettings = [
 /** Preferences written into the generated BB theme file. */
 export const themeFileKeys = [
   "themeVariant",
+  "themeGradientIntensity",
   "lightVariant",
   "darkVariant",
   "themeAccents",
@@ -179,9 +189,9 @@ export function mergePreferences(
   current: Preferences,
   patch: PreferencesPatch,
 ) {
-  const mergeRecord = (
-    base: Partial<Record<ThemeVariant, string>>,
-    changes: Partial<Record<ThemeVariant, string | null>> = {},
+  const mergeRecord = <T,>(
+    base: Partial<Record<ThemeVariant, T>>,
+    changes: Partial<Record<ThemeVariant, T | null>> = {},
   ) => {
     const next = { ...base };
     for (const variant of Object.keys(changes) as ThemeVariant[]) {
@@ -196,6 +206,10 @@ export function mergePreferences(
     ...patch,
     themeAccents: mergeRecord(current.themeAccents, patch.themeAccents),
     themeFileLinkColors: mergeRecord(current.themeFileLinkColors, patch.themeFileLinkColors),
+    themeGradientIntensity: mergeRecord(
+      current.themeGradientIntensity,
+      patch.themeGradientIntensity,
+    ),
   });
 }
 export function contrastRatio(a: string, b: string) {

@@ -61,7 +61,7 @@ The layout and options follow the reference dashboard, using BB’s native capab
 | Tool details, errors and turn summaries | Preserved native BB controls and summaries |
 | Rich text variants | Scoped styling on BB’s existing Markdown |
 | Images | BB’s native attachment viewer; configurable thumbnails and same-paragraph image stacks |
-| Working indicators | BB, sparkle, spokes, orb, matrix and snake |
+| Working indicators | Chat and sidebar: BB, spokes, matrix, snake, Orbit duo, Petals, Morph, Atom, Counter rings and Radar. Each has an independent selection. |
 | Diagrams | Native BB Mermaid or bounded server-side Pele rendering in a sandboxed frame |
 | Prompt navigation and palette toggles | Plugin commands and configurable shortcuts |
 | Scrollbar controls | Persistent rail with active and inactive opacity, including when macOS hides native scrollbars |

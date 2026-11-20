@@ -118,11 +118,39 @@ describe("generated BB theme", () => {
       "--ink": "#e0e0e0",
       "--primary": "#ff8800",
       "--primary-foreground": "#101010",
-      "--border": "color-mix(in srgb, #e0e0e0 22%, #101010)",
+      // Nord Dark's own line strength carried over to the custom colors.
+      "--border": "#272b32",
     });
     const light = tokens(css, ":root, .light");
     expect(light["--canvas"]).toBe("#f4f4fa");
     expect(light["--background"]).toBeUndefined();
+  });
+});
+
+describe("custom colors keep the palette's line strength", () => {
+  it("leaves lines unchanged when custom colors start from the palette", () => {
+    for (const variant of ["ayu-dark", "devstack-dark", "nord-light", "tokyo-night"] as const) {
+      const mode = variant.endsWith("light") ? ":root, .light" : ".dark";
+      const slot = mode === ".dark" ? { darkVariant: variant } : { lightVariant: variant };
+      const plain = tokens(build({ ...slot, surfaceDepth: "flat", lineStrength: "flat" }), mode);
+      const custom = tokens(
+        build({
+          ...slot,
+          surfaceDepth: "flat",
+          lineStrength: "flat",
+          themeVariant: variant,
+          customColors: true,
+          backgroundColor: plain["--canvas"],
+          panelColor: plain["--surface-recessed"],
+          textColor: plain["--ink"],
+          accentColor: plain["--primary"],
+        }),
+        mode,
+      );
+      const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+      for (const i of [1, 3, 5])
+        expect(Math.abs(channel(custom["--border"], i) - channel(plain["--border"], i)), variant).toBeLessThanOrEqual(3);
+    }
   });
 });
 
@@ -216,6 +244,28 @@ describe("status colors", () => {
     expect(t["--warning-text"]).not.toBe("#ffd000");
     expect(contrastRatio(t["--warning-text"], "#f4f4fa")).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(t["--pr-merged"], "#f4f4fa")).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe("gradient intensity", () => {
+  it("is per palette: the palette strength is 85% and scales from 0 to 100%", () => {
+    const glow = (patch: PreferencesPatch, block: ":root, .light" | ".dark" = ".dark") =>
+      tokens(build(patch), block)["--picasso-glow-primary"];
+    expect(glow({})).toBe("rgba(0, 187, 255, 0.11)");
+    expect(glow({ themeGradientIntensity: { "devstack-dark": 1 } })).toBe("rgba(0, 187, 255, 0.129)");
+    expect(glow({ themeGradientIntensity: { "devstack-dark": 0 } })).toBe("rgba(0, 187, 255, 0)");
+    // Another palette's setting does not leak into this one.
+    expect(glow({ themeGradientIntensity: { "devstack-dark": 0 } }, ":root, .light")).toBe(
+      "rgba(0, 100, 190, 0.25)",
+    );
+  });
+
+  it("merges per-palette updates and clears with null", () => {
+    let prefs = mergePreferences(defaults, { themeGradientIntensity: { "ayu-dark": 0.5 } });
+    prefs = mergePreferences(prefs, { themeGradientIntensity: { "nord-light": 1 } });
+    expect(prefs.themeGradientIntensity).toEqual({ "ayu-dark": 0.5, "nord-light": 1 });
+    prefs = mergePreferences(prefs, { themeGradientIntensity: { "ayu-dark": null } });
+    expect(prefs.themeGradientIntensity).toEqual({ "nord-light": 1 });
   });
 });
 

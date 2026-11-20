@@ -1,5 +1,5 @@
 import type { Preferences } from "./preferences";
-import { contrastRatio } from "./preferences";
+import { contrastRatio, defaultGradientIntensity } from "./preferences";
 import { themeVariants, type ThemeVariant } from "./theme-variants";
 
 /**
@@ -78,6 +78,52 @@ export function readableOn(color: string, surface: string, minimum = 4.5) {
     if (contrastRatio(candidate, surface) >= minimum) return candidate;
   }
   return target;
+}
+
+/**
+ * How much of `text` is mixed into `background` to get `mixed` (0–1), so a
+ * palette's line strength can be carried over to custom colors.
+ */
+export function mixAmount(mixed: string, background: string, text: string) {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  let sum = 0;
+  let weight = 0;
+  for (const i of [1, 3, 5]) {
+    const span = channel(text, i) - channel(background, i);
+    if (Math.abs(span) < 24) continue; // too close to measure on this channel
+    sum += ((channel(mixed, i) - channel(background, i)) / span) * Math.abs(span);
+    weight += Math.abs(span);
+  }
+  return weight ? Math.min(0.5, Math.max(0, sum / weight)) : undefined;
+}
+
+/**
+ * Moves a palette color along with custom background and text: each channel
+ * shifts by the background's change, weighted by how close the color sits to
+ * the background, plus the text's change for the rest. Unchanged anchors give
+ * the palette color back exactly, tint included.
+ */
+export function followAnchors(
+  color: string,
+  from: { background: string; text: string },
+  to: { background: string; text: string },
+) {
+  const t = mixAmount(color, from.background, from.text) ?? 0;
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return (
+    "#" +
+    [1, 3, 5]
+      .map((i) => {
+        const value =
+          channel(color, i) +
+          (channel(to.background, i) - channel(from.background, i)) * (1 - t) +
+          (channel(to.text, i) - channel(from.text, i)) * t;
+        return Math.max(0, Math.min(255, Math.round(value)))
+          .toString(16)
+          .padStart(2, "0");
+      })
+      .join("")
+  );
 }
 
 function onFill(fill: string, mode: Mode) {
@@ -190,6 +236,18 @@ export function resolveVariantTokens(
     );
   }
 
+  // Chat gradients: the palette alphas are the 85% point of the intensity scale.
+  for (const name of ["--picasso-glow-primary", "--picasso-glow-secondary"]) {
+    const glow = /^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/.exec(tokens.get(name) ?? "");
+    if (!glow) continue;
+    const strength = prefs.themeGradientIntensity[variant] ?? defaultGradientIntensity;
+    const alpha = Math.min(1, (Number(glow[4]) * strength) / defaultGradientIntensity);
+    tokens.set(name, `rgba(${glow[1]}, ${glow[2]}, ${glow[3]}, ${Math.round(alpha * 1000) / 1000})`);
+  }
+
+  // The palette's own line color, captured before custom colors apply.
+  const paletteBorder = tokens.get("--border");
+
   if (custom) {
     // Classic custom colors: the flat values below survive only with "Flat"
     // depth/lines; otherwise BB's ramp derives from the new anchors.
@@ -205,7 +263,14 @@ export function resolveVariantTokens(
       "--accent": panel,
       "--accent-foreground": text,
       "--muted-foreground": `color-mix(in srgb, ${text} 75%, ${background})`,
-      "--border": `color-mix(in srgb, ${text} 22%, ${background})`,
+      // The palette's line color, moved with the custom anchors.
+      "--border": isHex(paletteBorder)
+        ? followAnchors(
+            paletteBorder,
+            { background: palette.backgroundColor, text: palette.textColor },
+            { background, text },
+          )
+        : `color-mix(in srgb, ${text} 22%, ${background})`,
     };
     for (const [name, value] of Object.entries(set)) tokens.set(name, value);
   }

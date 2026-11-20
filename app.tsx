@@ -25,9 +25,11 @@ import {
   mergePreferences,
   contrastRatio,
   loaderOptions,
+  sidebarLoaderOptions,
   preferencesSchema,
   themeFileKeys,
   keptThemeSettings,
+  defaultGradientIntensity,
   type Preferences,
   type PreferencesPatch,
 } from "./preferences";
@@ -260,9 +262,13 @@ const labels: Record<string, string> = {
   click: "Click",
   small: "Small",
   large: "Large",
-  sparkle: "Sparkle",
   spokes: "Spokes",
-  orb: "Orb",
+  "orbit-duo": "Orbit duo",
+  petals: "Petals",
+  morph: "Morph",
+  atom: "Atom",
+  "counter-rings": "Counter rings",
+  radar: "Radar",
   matrix: "Matrix",
   snake: "Snake",
   native: "BB default",
@@ -641,7 +647,7 @@ function Preview({
           <div className="cp-preview-sidebar-row">
             {prefs.sidebarSpinner && prefs.sidebarLoader !== "bb" ? (
               <span className="cp-sidebar-spinner" aria-label="Working thread preview" role="img">
-                {prefs.sidebarLoader === "sparkle" ? "✳" : ""}
+                {Array.from({ length: 6 }, (_, i) => <i key={i} aria-hidden="true" />)}
               </span>
             ) : (
               <Icon
@@ -816,7 +822,7 @@ function Preview({
                   {prefs.chatSpinner && (
                     <>
                       <span className="cp-loader">
-                        {prefs.loader === "sparkle" ? "✳" : ""}
+                        {Array.from({ length: 6 }, (_, i) => <i key={i} aria-hidden="true" />)}
                       </span>{" "}
                     </>
                   )}
@@ -896,6 +902,35 @@ function Contrasts() {
         </span>
       ))}
     </p>
+  );
+}
+function GradientIntensity() {
+  const { prefs } = useAppearance();
+  const { themeVariant, themeGradientIntensity } = prefs;
+  const value = themeGradientIntensity[themeVariant] ?? defaultGradientIntensity;
+  // Saved for the edited palette; 85% is its original strength.
+  return (
+    <Row title="Intensity">
+      <div className="cp-range">
+        <input
+          aria-label="Gradient intensity"
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          value={value}
+          onChange={(e) => {
+            const next = Number(e.target.value);
+            void save({
+              themeGradientIntensity: {
+                [themeVariant]: next === defaultGradientIntensity ? null : next,
+              },
+            });
+          }}
+        />
+        <output>{Math.round(value * 100)}%</output>
+      </div>
+    </Row>
   );
 }
 function SurfacesAndLines() {
@@ -1333,7 +1368,12 @@ function Dashboard() {
             >
               {page === "Themes" && (
                 <ThemePicker
-                  header={<Toggle name="themeGradients" title="Chat gradients" />}
+                  header={
+                    <div className="cp-setting-group">
+                      <Toggle name="themeGradients" title="Chat gradients" />
+                      {current.prefs.themeGradients && <GradientIntensity />}
+                    </div>
+                  }
                   variant={current.prefs.themeVariant}
                   lightVariant={current.prefs.lightVariant}
                   darkVariant={current.prefs.darkVariant}
@@ -1484,7 +1524,7 @@ function Dashboard() {
                     <Choice
                       name="sidebarLoader"
                       title="Sidebar loader"
-                      options={loaderOptions}
+                      options={sidebarLoaderOptions}
                     />
                   </>
                 ) : page === "Steps" ? (
