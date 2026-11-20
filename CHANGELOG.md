@@ -1,9 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 — 2026-11-20
 
 - Remove the Restyle BB chat switch from the dashboard navigation. The command palette entry Picasso: toggle chat styling still turns chat styling off and on.
 - Remove the File links choice from Rich text. File links use the theme accent until a File link color is edited in Themes → Custom colors.
+- Restore the original theme accents where they already reach 4.5:1 on the background: Catppuccin Mocha mauve `#cba6f7`, Bluloco Light `#d52753` and Tokyo Day blue `#2959aa`. Remembered accent edits are kept.
+- Linear Light and Linear Dark use indigo accents matching their gradients and file accents: `#5560be` and `#7c8cff` (were green).
+- Nord Dark panel uses nord1 `#3b4252` instead of the non-Nord `#212733`.
 
 ## 0.5.0 — 2026-11-20
 

@@ -38,7 +38,7 @@ export const themeVariants = {
   "bluloco-light": {
     name: "Bluloco Light",
     mode: "Light",
-    accent: "#c1244b",
+    accent: "#d52753",
     backgroundColor: "#f9f9f9",
     panelColor: "#ecedee",
     textColor: "#383a42",
@@ -47,7 +47,7 @@ export const themeVariants = {
   "tokyo-day": {
     name: "Tokyo Day",
     mode: "Light",
-    accent: "#2666c0",
+    accent: "#2959aa",
     backgroundColor: "#e6e7ed",
     panelColor: "#d6d8df",
     textColor: "#343b59",
@@ -56,7 +56,7 @@ export const themeVariants = {
   "linear-light": {
     name: "Linear Light",
     mode: "Light",
-    accent: "#457e2c",
+    accent: "#5560be",
     backgroundColor: "#f4f5f8",
     panelColor: "#eef0f5",
     textColor: "#08090a",
@@ -73,7 +73,7 @@ export const themeVariants = {
   "catppuccin-mocha": {
     name: "Catppuccin Mocha",
     mode: "Dark",
-    accent: "#a664f6",
+    accent: "#cba6f7",
     backgroundColor: "#1e1e2e",
     panelColor: "#11111b",
     textColor: "#cdd6f4",
@@ -91,7 +91,7 @@ export const themeVariants = {
     mode: "Dark",
     accent: "#88c0d0",
     backgroundColor: "#2e3440",
-    panelColor: "#212733",
+    panelColor: "#3b4252",
     textColor: "#eceff4",
   },
   "bluloco-dark": {
@@ -113,7 +113,7 @@ export const themeVariants = {
   "linear-dark": {
     name: "Linear Dark",
     mode: "Dark",
-    accent: "#82d260",
+    accent: "#7c8cff",
     backgroundColor: "#08090a",
     panelColor: "#17191c",
     textColor: "#c4c4c4",
