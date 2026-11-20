@@ -1,0 +1,67 @@
+# Changelog
+
+## 0.4.0 — 2026-11-20
+
+- Themes → **Surfaces & lines**: keep each palette's own surface and line colors (**Picasso palette**, default) or let BB derive them from text and background (**BB derived**, optionally stronger or softer).
+- Custom colors gain optional **Sidebar**, **Menus & cards** and **Lines** colors, plus **Success**, **Warning**, **Danger** and **PR merged**. "auto" keeps the palette value; they are cleared with the other custom colors when the edited palette changes.
+- Status text colors (`--success-foreground`, `--warning-text`, `--destructive-text`) are always adjusted to at least 4.5:1 on the background; `--destructive-foreground` follows the fill.
+- Typography: **Use these fonts across BB** writes the chat and code fonts to `--font-sans`/`--font-mono`; new **Terminal font** sets `--font-terminal`.
+- Sidebar: **Sidebar background** (Auto, Same as chat, Panels color).
+- Steps: **Step accent** (File accent, Theme accent, Custom) drives `--timeline-accent` — file names in tool rows and the New divider.
+- Chat styling uses BB's intended tokens: prompt bubbles and code blocks use `--border-seam`, separators `--border-hairline` (identical to before with Picasso palette lines).
+- Restore defaults keeps Surfaces, Lines and Sidebar background along with palettes and accents.
+
+## 0.3.0 — 2026-11-20
+
+- Picasso is now a standard BB light/dark theme. Choose a light palette and a dark palette separately (families can be mixed); BB's light/dark switch picks between them instead of the palette forcing the mode.
+- The theme file is generated with `:root, .light` and `.dark` blocks containing resolved custom properties only, so BB Settings and Theme Preview measure the colors actually in use. Runtime `--picasso-*` properties and `data-picasso-variant` are gone; only the chat gradient switch remains a runtime attribute.
+- Remembered accents and custom colors are written into the theme file for the mode of the edited palette instead of being injected over every mode. A failed theme write is logged and never loses saved preferences.
+- Saved single-variant preferences migrate: the old variant becomes the palette for its own mode.
+
+## Unreleased (before 0.3.0)
+
+- Text on the accent (switch knob, selected controls) is always white in light themes.
+- Regenerate the BB theme files on every plugin start so palette changes apply after an update, not only on first install.
+- Fix switch knob and other on-accent text colors for variants whose accent changed (foreground fallbacks now match the new accents).
+- Default accents adjusted to reach 4.5:1 against the theme background (same hue and saturation): Picasso Light `#c806bf`, Ayu Light `#b75b1e`, Nord Light `#4e6f97`, Tokyo Day `#2666c0`, Linear Light `#457e2c`, Catppuccin Mocha `#a664f6`, Bluloco Dark `#3993ff`.
+- File link color is a Custom colors picker like the others, shown only with Use custom colors, and remembered per theme variant.
+- Compact, always-visible contrast line under the theme list: Text, Accent, File link.
+- Chat gradients switch moved above the theme list.
+- Rename the Code Theme page to Code Themes.
+- Catppuccin Latte defaults to file link color `#6d08e7`.
+- Picasso Light: accent `#f207e7`, file link `#2569ad`. Ayu Light: accent `#db6d24`, file link `#127baf`.
+- Nord Light file link `#297a06`. Bluloco Light: accent `#c1244b`, file link `#7539d9`. Tokyo Day: accent `#2a71d4`, file link `#7638c7`.
+- Linear Light file link `#110ec4`.
+
+## 0.2.4 — 2026-11-19
+
+- Remove Save as theme accent: editing the accent remembers it for the current variant automatically.
+- Show Reset to theme default (accent and file link) only when the color differs from the theme default.
+- Move the contrast readout below the file link color and include file link contrast.
+
+## 0.2.3 — 2026-11-19
+
+- Theme variants can define a default file link color; Nord Light uses `#389211`. Selecting the variant, Restore defaults and `bb picasso reset` apply it, and the File link color row offers Reset to theme default.
+
+## 0.2.2 — 2026-11-19
+
+- Color callout icons, bars and card tints by type using the theme's status tokens (note/important: accent, tip: success, warning: warning, caution: destructive).
+- Rich text preview shows note, warning and caution callouts.
+
+## 0.2.1 — 2026-11-19
+
+- Show a "+N" count of hidden images on collapsed image stacks, in chat and in the live preview.
+
+## 0.2.0 — 2026-11-19
+
+- Rename the plugin ID and CLI from `chat-polish` to `picasso` (`bb picasso show | reset | import`).
+- Show the Picasso name above the slogan in the dashboard sidebar.
+- Add `bb picasso import '<json>'` to apply saved preferences, e.g. when migrating from the old ID.
+
+## 0.1.1 — 2026-11-17
+
+- Decorate changed chat subtrees instead of rescanning every open chat during streaming.
+- Cache short-prompt measurements and invalidate on text, size and font changes.
+- Batch scrollbar geometry reads before style writes, once per animation frame.
+- Release pending work and prompt observers when panes close or appearance is disabled.
+- Add regression coverage for four simultaneous chat panels.
