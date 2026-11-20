@@ -68,7 +68,7 @@ export const themeVariants = {
     accent: "#f788f3",
     backgroundColor: "#06060e",
     panelColor: "#111122",
-    textColor: "#eeeef5",
+    textColor: "#c3c3c8",
   },
   "catppuccin-mocha": {
     name: "Catppuccin Mocha",
@@ -116,7 +116,7 @@ export const themeVariants = {
     accent: "#82d260",
     backgroundColor: "#08090a",
     panelColor: "#17191c",
-    textColor: "#f7f8f8",
+    textColor: "#c4c4c4",
   },
 } as const;
 

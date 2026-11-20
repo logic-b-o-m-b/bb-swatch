@@ -73,7 +73,6 @@ export const preferencesSchema = z
     loader: z.enum(loaderOptions).default("morph"),
     sidebarLoader: z.enum(sidebarLoaderOptions).default("matrix"),
     accentScrollToLatestBorder: z.boolean().default(true),
-    deferAssistantReplies: z.boolean().default(false),
     chatSpinner: z.boolean().default(true),
     sidebarSpinner: z.boolean().default(true),
     loaderSize: z.number().int().min(14).max(24).default(16),

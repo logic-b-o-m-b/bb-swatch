@@ -13,7 +13,7 @@ Choose Picasso in BB Settings → Appearance to use the saved variant. Picasso �
 
 Rich text contains File links (BB default / Theme accent / Custom color) and Table rounding (0–24px). File link color is a Themes → Custom colors picker (shown with Use custom colors), remembered per variant; editing it switches File links to Custom color. A compact contrast line under the theme list always shows text, accent and file link contrast. Steps → Smaller tool text changes native BB labels from 14px to 12px; it does not merge rows. Focusing a control scrolls the right-hand preview to its example.
 
-Chat → Agent replies → Show replies after generation displays each assistant reply when BB stops streaming it. The switch defaults to off.
+Assistant replies always stream normally; Picasso does not defer or hide generated replies.
 
 Chat → Navigation → Accent border on scroll-to-latest button colors the circular border with the current theme accent. The live preview follows the switch, which defaults to on.
 

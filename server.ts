@@ -57,6 +57,7 @@ export default function plugin(bb: BbPluginApi) {
       "iconSet",
       "themeBackgrounds",
       "clampPrompts",
+      "deferAssistantReplies", // removed; replies always stream normally
       "gradientIntensity", // briefly global in 0.4.0 development; now per palette
     ]);
     return preferencesSchema.parse(

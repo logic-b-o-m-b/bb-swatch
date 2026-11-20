@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { z } from "zod";
 import { defaults, type Preferences } from "./preferences";
@@ -8,6 +8,7 @@ import {
   codeThemePair,
   defaultCodeThemes,
   picassoCodeThemeId,
+  legacyPicassoThemeId,
   type codeThemeChange,
 } from "./code-themes";
 
@@ -28,7 +29,22 @@ export async function writeCodeTheme(
   change?: z.infer<typeof codeThemeChange>,
   prefs: Preferences = defaults,
 ) {
-  const directory = join(dataDir, "theme", picassoCodeThemeId);
+  const themeRoot = join(dataDir, "theme");
+  const directory = join(themeRoot, picassoCodeThemeId);
+  await mkdir(themeRoot, { recursive: true });
+  const entries = await readdir(themeRoot);
+  if (!entries.includes(picassoCodeThemeId) && entries.includes(legacyPicassoThemeId)) {
+    // A two-step rename also changes casing on macOS's usual filesystem.
+    const legacy = join(themeRoot, legacyPicassoThemeId);
+    const temporary = join(themeRoot, `.picasso-migration-${randomUUID()}`);
+    await rename(legacy, temporary);
+    try {
+      await rename(temporary, directory);
+    } catch (error) {
+      await rename(temporary, legacy);
+      throw error;
+    }
+  }
   const manifestPath = join(directory, "theme.json");
   const css = buildThemeCss(
     await readFile(new URL("./themes/picasso.css", import.meta.url), "utf8"),

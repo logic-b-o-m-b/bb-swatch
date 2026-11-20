@@ -78,6 +78,7 @@ describe("preferences", () => {
         width: "wide",
         iconSet: "untitled",
         clampPrompts: true,
+        deferAssistantReplies: true,
         loader: "ring",
         fontSize: 17,
       });

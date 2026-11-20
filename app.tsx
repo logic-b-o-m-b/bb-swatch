@@ -43,7 +43,7 @@ import {
   themeVariants,
   type ThemeVariant,
 } from "./theme-variants";
-import { picassoCodeThemeId } from "./code-themes";
+import { picassoCodeThemeId, legacyPicassoThemeId } from "./code-themes";
 import "./app.css";
 
 type State = {
@@ -98,7 +98,14 @@ function AppearanceService() {
       const { signal } = request;
       try {
         const appearance = await sdk.theme.get({ signal });
-        if (!signal.aborted) setActive(appearance.themeId === picassoCodeThemeId);
+        if (signal.aborted) return;
+        // Preserve an active installation when its theme id becomes lowercase.
+        if (appearance.themeId === legacyPicassoThemeId) {
+          await rpc.call("ensureTheme");
+          if (signal.aborted) return;
+          await sdk.theme.set(picassoCodeThemeId);
+        }
+        if (!signal.aborted) setActive(appearance.themeId === picassoCodeThemeId || appearance.themeId === legacyPicassoThemeId);
       } catch {
         if (!signal.aborted) setActive(false);
       }
@@ -112,7 +119,7 @@ function AppearanceService() {
       request?.abort();
       unsubscribe();
     };
-  }, [sdk]);
+  }, [sdk, rpc]);
 
   useEffect(() => {
     if (!active || !paletteKey || pending > 0) return;
@@ -1462,12 +1469,6 @@ function Dashboard() {
                     <Toggle
                       name="accentScrollToLatestBorder"
                       title="Accent border on scroll-to-latest button"
-                    />
-                    <h2>Agent replies</h2>
-                    <Toggle
-                      name="deferAssistantReplies"
-                      title="Show replies after generation"
-                      description="Show each agent reply in full when it finishes."
                     />
                     <h2>Your messages</h2>
                     <Choice

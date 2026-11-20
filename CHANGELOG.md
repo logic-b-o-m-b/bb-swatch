@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Reduce body-text contrast in Picasso Dark and Linear Dark to about 11.5:1 on their canvases.
+- Remove Show replies after generation and the private React Fiber integration; discard the retired preference when reading saved settings.
+- Sync Plugin SDK to 0.6.157 and require BB 0.50.1+.
+- Use the lowercase `picasso` theme id; migrate the previous directory and active theme while keeping palette preferences and the saved code theme pair.
+
 ## 0.4.0 — 2026-11-20
 
 - Default both spinners to enabled, with Matrix in the sidebar and Morph in chat.

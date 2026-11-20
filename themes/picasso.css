@@ -6,7 +6,7 @@
   --primary: var(--picasso-primary, #f788f3);
   color-scheme: dark;
   --canvas: var(--picasso-canvas, #06060e);
-  --ink: var(--picasso-ink, #eeeef5);
+  --ink: var(--picasso-ink, #c3c3c8);
   --card: #0f0f1b;
   --popover: #0f0f1b;
   --surface-raised: var(--popover);

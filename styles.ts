@@ -50,7 +50,6 @@ export function chatCss(p: Preferences, scope = "html[data-picasso]") {
   const gap = { compact: 4, normal: 10, spacious: 18 }[p.density];
   return `
 ${p.accentScrollToLatestBorder ? `${scrollToLatest}{border-color:var(--primary)!important}` : ""}
-${p.deferAssistantReplies ? `${thread} [data-cp-deferred-reply]{display:none!important}` : ""}
 ${md}{font-family:${p.font ? JSON.stringify(p.font) : "inherit"};font-size:${p.fontSize}px!important;line-height:${p.lineHeight}!important}
 ${md} p,${md} li{font-size:inherit;line-height:inherit}
 ${md} :is(pre,code){font-family:${p.codeFont ? JSON.stringify(p.codeFont) : "ui-monospace,monospace"}!important;font-size:${p.codeSize}px!important}

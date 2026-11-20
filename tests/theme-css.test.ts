@@ -55,7 +55,7 @@ describe("generated BB theme", () => {
     });
     expect(dark).toMatchObject({
       "--canvas": "#06060e",
-      "--ink": "#eeeef5",
+      "--ink": "#c3c3c8",
       "--primary": "#f788f3",
       "--primary-foreground": "#000000",
       "--border": "#1a1a35",
@@ -192,7 +192,7 @@ describe("hierarchy", () => {
         themeVariant: "devstack-dark",
         backgroundColor: "#06060e",
         panelColor: "#111122",
-        textColor: "#eeeef5",
+        textColor: "#c3c3c8",
         accentColor: "#f788f3",
         sidebarColor: "#0b0b17",
         raisedColor: "#17172e",
@@ -207,6 +207,13 @@ describe("hierarchy", () => {
       "--border-seam": "color-mix(in oklch, #2c2c52 65%, var(--canvas))",
     });
   });
+});
+
+it.each(["devstack-dark", "linear-dark"] as const)("keeps %s body text below the OLED contrast ceiling", (darkVariant) => {
+  const t = tokens(build({ darkVariant }), ".dark");
+  const ratio = contrastRatio(t["--ink"], t["--canvas"]);
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+  expect(ratio).toBeLessThanOrEqual(12);
 });
 
 describe("status colors", () => {
@@ -291,7 +298,7 @@ describe("server theme file", () => {
   it("rewrites the BB theme when a palette changes and keeps the code pair", async () => {
     const dataDir = await mkdtemp(join(tmpdir(), "picasso-theme-"));
     const { bb, harness } = createFakePluginHost({ pluginId: "picasso", dataDir });
-    const themeFile = join(dataDir, "theme", "Picasso", "theme.css");
+    const themeFile = join(dataDir, "theme", "picasso", "theme.css");
     try {
       plugin(bb);
       await harness.behavior.callRpc("setCodeTheme", { dark: "dracula" });
@@ -300,7 +307,7 @@ describe("server theme file", () => {
       expect(tokens(css, ".dark")["--canvas"]).toBe("#10141c");
       expect(tokens(css, ":root, .light")["--canvas"]).toBe("#f4f4fa");
       const manifest = JSON.parse(
-        await readFile(join(dataDir, "theme", "Picasso", "theme.json"), "utf8"),
+        await readFile(join(dataDir, "theme", "picasso", "theme.json"), "utf8"),
       );
       expect(manifest.codeTheme.dark).toBe("dracula");
 

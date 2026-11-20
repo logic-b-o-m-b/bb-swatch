@@ -1,5 +1,4 @@
 import type { Preferences } from "./preferences";
-import { mountDeferredReplies } from "./deferred-replies";
 import { chatCss } from "./styles";
 import { chatWorkingRows } from "./sidebar-spinners";
 
@@ -71,7 +70,6 @@ export function mountAppearance(initial: Preferences) {
   let prefs = initial;
   let stopped = false;
   let appliedCss: string | undefined;
-  let disposeDeferredReplies: (() => void) | undefined;
   const style = document.createElement("style");
   style.dataset.picassoOwned = "";
   document.head.append(style);
@@ -571,12 +569,6 @@ export function mountAppearance(initial: Preferences) {
     );
     const enabledChanged = prefs.enabled !== next.enabled;
     prefs = next;
-    if (prefs.enabled && prefs.deferAssistantReplies) {
-      disposeDeferredReplies ??= mountDeferredReplies();
-    } else {
-      disposeDeferredReplies?.();
-      disposeDeferredReplies = undefined;
-    }
     if (!first && !cssChanged && !decorationsChanged) return;
 
     clear();
@@ -603,7 +595,6 @@ export function mountAppearance(initial: Preferences) {
     update,
     dispose() {
       stopped = true;
-      disposeDeferredReplies?.();
       observer.disconnect();
       clearTimeout(scheduled);
       clear();

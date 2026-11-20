@@ -1,5 +1,5 @@
 import { chatCodeThemeCss } from "../chat-code-theme";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
@@ -47,7 +47,7 @@ it("migrates the saved code pair to the single Picasso theme", async () => {
   const dataDir = await mkdtemp(join(tmpdir(), "picasso-rename-"));
   try {
     const oldDir = join(dataDir, "theme", "picasso-code-theme");
-    const newDir = join(dataDir, "theme", "Picasso");
+    const newDir = join(dataDir, "theme", "picasso");
     await mkdir(oldDir, { recursive: true });
     const codeTheme = { dark: "catppuccin-mocha", light: "xcode-light.json" };
     await writeFile(join(oldDir, "theme.json"), JSON.stringify({ codeTheme }));
@@ -69,6 +69,27 @@ it("migrates the saved code pair to the single Picasso theme", async () => {
       dark: "monokai",
       light: "xcode-light.json",
     });
+  } finally {
+    await rm(dataDir, { recursive: true, force: true });
+  }
+});
+
+it("migrates the uppercase theme directory without losing its saved code pair", async () => {
+  const dataDir = await mkdtemp(join(tmpdir(), "picasso-lowercase-"));
+  try {
+    const themeRoot = join(dataDir, "theme");
+    const legacy = join(themeRoot, "Picasso");
+    await mkdir(legacy, { recursive: true });
+    const codeTheme = { dark: "nightfall.json", light: "xcode-light.json" };
+    await writeFile(join(legacy, "theme.json"), JSON.stringify({ codeTheme }));
+    await writeFile(join(legacy, "keep.txt"), "existing theme file");
+    await writeCodeTheme(dataDir);
+    expect(await readdir(themeRoot)).toEqual(["picasso"]);
+    const current = join(themeRoot, "picasso");
+    expect(JSON.parse(await readFile(join(current, "theme.json"), "utf8"))).toEqual({ codeTheme });
+    expect(await readFile(join(current, "keep.txt"), "utf8")).toBe("existing theme file");
+    await writeCodeTheme(dataDir);
+    expect(JSON.parse(await readFile(join(current, "theme.json"), "utf8"))).toEqual({ codeTheme });
   } finally {
     await rm(dataDir, { recursive: true, force: true });
   }
