@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Remove the Restyle BB chat switch from the dashboard navigation. The command palette entry Picasso: toggle chat styling still turns chat styling off and on.
+- Remove the File links choice from Rich text. File links use the theme accent until a File link color is edited in Themes → Custom colors.
+
 ## 0.5.0 — 2026-11-20
 
 - Reduce body-text contrast in Picasso Dark and Linear Dark to about 11.5:1 on their canvases.

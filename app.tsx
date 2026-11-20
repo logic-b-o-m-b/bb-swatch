@@ -324,7 +324,6 @@ const previewTargets: Record<string, string> = {
   Lists: "ul",
   Callouts: "[data-callout]",
   "Horizontal rule": "hr",
-  "File links": ".cp-example-files",
   "File link color": ".cp-example-files",
   "Mermaid renderer": ".cp-diagram-example",
   "Always show chat scrollbar": ".cp-scroll-state-examples",
@@ -373,10 +372,7 @@ function Choice({
             aria-pressed={prefs[name] === value}
             onClick={() => save({ [name]: value })}
           >
-            {optionLabels?.[value] ??
-              (name === "fileLinkStyle" && value === "accent"
-                ? "Theme accent"
-                : (labels[value] ?? value))}
+            {optionLabels?.[value] ?? labels[value] ?? value}
           </button>
         ))}
       </div>
@@ -1370,7 +1366,6 @@ function Dashboard() {
             </button>
           ))}
           <div className="cp-nav-bottom">
-            <Toggle name="enabled" title="Restyle BB chat" />
             <p>Changes save across your BB windows.</p>
           </div>
         </nav>
@@ -1686,12 +1681,6 @@ function Dashboard() {
                       name="codeBlock"
                       title="Code block"
                       options={["header", "bare", "gutter"]}
-                    />
-                    <Choice
-                      name="fileLinkStyle"
-                      title="File links"
-                      description="Edit the custom color in Themes → Custom colors."
-                      options={["native", "accent", "custom"]}
                     />
                     <Choice
                       name="callouts"

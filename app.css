@@ -79,11 +79,6 @@
   margin-top: auto;
   padding-top: 30px;
 }
-.cp-nav-bottom .cp-setting {
-  border: 0;
-  padding: 8px 0;
-  gap: 8px;
-}
 .cp-nav-bottom p {
   font-size: 12px;
   color: var(--muted-foreground);
@@ -521,12 +516,6 @@
   }
   .cp-nav-bottom p {
     display: none;
-  }
-  .cp-nav-bottom .cp-setting {
-    padding: 5px;
-  }
-  .cp-nav-bottom strong {
-    font-size: 12px;
   }
 
   .cp-page-heading {
