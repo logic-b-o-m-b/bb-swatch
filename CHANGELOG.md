@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-11-20
 
 - Reduce body-text contrast in Picasso Dark and Linear Dark to about 11.5:1 on their canvases.
 - Remove Show replies after generation and the private React Fiber integration; discard the retired preference when reading saved settings.
