@@ -10,3 +10,7 @@ Pele 1.7.0 is a production dependency, under its included MIT license. Vendored 
 - Xcode Dark and Xcode Light are adapted from [XcodeTheme](https://github.com/WhiteVermouth/XcodeTheme/tree/872a6123d8b37df525649c66ea99d16f27ea23fb) by Zihan Ma, Apache-2.0. See [the license](themes/code/Xcode-LICENSE).
 
 The JetBrains syntax colors were mapped to TextMate token scopes for BB.
+
+## Plugin icon
+
+The Color Swatch icon in `assets/color-swatch.svg` is from [Tabler Icons](https://tabler.io/icons?icon=color-swatch), copyright 2020–2026 Paweł Kuna, MIT. See [the license](assets/Tabler-LICENSE).

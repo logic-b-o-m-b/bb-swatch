@@ -1394,7 +1394,7 @@ function Dashboard() {
       <div className="cp-layout">
         <nav className="cp-nav" aria-label="Picasso settings">
           <div className="cp-mark">
-            <Icon name="Palette" className="cp-brand-icon" />
+            <Icon name="picasso/color-swatch" className="cp-brand-icon" />
             <div className="cp-mark-text">
               <strong className="cp-brand-name">Picasso</strong>
               <span>When I haven't any blue I use red.</span>
@@ -1936,7 +1936,7 @@ export default definePluginApp((app) => {
   app.slots.navPanel({
     id: "dashboard",
     title: "Picasso",
-    icon: "Palette",
+    icon: "picasso/color-swatch",
     path: "dashboard",
     component: Dashboard,
   });

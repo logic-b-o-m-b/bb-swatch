@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-picasso",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "engines": {
     "bb": ">=0.50.1",
@@ -10,7 +10,10 @@
     "name": "Picasso",
     "description": "Tune BB chat with live previews, custom colors, typography, tool text styles, rich text and persistent scrollbars.",
     "branding": {
-      "icon": "Palette"
+      "icon": "./assets/color-swatch.svg",
+      "experimental_icons": {
+        "color-swatch": "./assets/color-swatch.svg"
+      }
     },
     "server": "./server.ts",
     "app": "./app.tsx"
