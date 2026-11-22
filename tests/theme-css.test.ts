@@ -374,13 +374,28 @@ describe("fonts and steps", () => {
     expect(tokens(css, ".dark")["--font-sans"]).toBeUndefined();
   });
 
-  it("sets the step accent", () => {
-    expect(
-      tokens(build({ stepAccent: "theme" }), ".dark")["--timeline-accent"],
-    ).toBe("var(--primary)");
+  it("uses the theme file color for steps", () => {
     expect(tokens(build(), ".dark")["--timeline-accent"]).toBe(
       "var(--file-accent)",
     );
+  });
+});
+
+describe("file colors", () => {
+  it("overrides both palette file tokens independently", () => {
+    const css = build({
+      themeFileLinkColors: {
+        "devstack-light": "#123456",
+        "devstack-dark": "#abcdef",
+      },
+    });
+    expect(tokens(css, ":root, .light")["--file-accent"]).toBe("#123456");
+    expect(tokens(css, ".dark")["--file-accent"]).toBe("#abcdef");
+  });
+  it("uses the custom picker value for the edited palette", () => {
+    const css = build({ customColors: true, fileLinkColor: "#123456" });
+    expect(tokens(css, ".dark")["--file-accent"]).toBe("#123456");
+    expect(tokens(css, ":root, .light")["--file-accent"]).not.toBe("#123456");
   });
 });
 
@@ -404,9 +419,15 @@ describe("server theme file", () => {
       );
       expect(manifest.codeTheme.dark).toBe("dracula");
 
+      await harness.behavior.callRpc("update", {
+        themeFileLinkColors: { "ayu-dark": "#123456" },
+      });
+      const updatedCss = await readFile(themeFile, "utf8");
+      expect(tokens(updatedCss, ".dark")["--file-accent"]).toBe("#123456");
+
       // Non-palette preferences leave the file alone.
       await harness.behavior.callRpc("update", { fontSize: 16 });
-      expect(await readFile(themeFile, "utf8")).toBe(css);
+      expect(await readFile(themeFile, "utf8")).toBe(updatedCss);
     } finally {
       await harness.lifecycle.dispose();
       await rm(dataDir, { recursive: true, force: true });

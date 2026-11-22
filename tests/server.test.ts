@@ -1,8 +1,27 @@
-import { describe, it, expect } from "vitest";
+import * as themeFiles from "../code-theme-files";
+import { describe, it, expect, vi } from "vitest";
 import { createFakePluginHost } from "@get-bb/plugin-sdk/testing";
 import plugin from "../server";
 import { defaults } from "../preferences";
 describe("preferences", () => {
+  it("retires the step accent without losing other saved settings", async () => {
+    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    try {
+      await bb.storage.kv.set("preferences", {
+        stepAccent: "custom",
+        stepAccentColor: "#ff0000",
+        fontSize: 18,
+      });
+      plugin(bb);
+      const prefs = await harness.behavior.callRpc("get", null);
+      expect(prefs).toMatchObject({ fontSize: 18 });
+      expect(prefs).not.toHaveProperty("stepAccent");
+      expect(prefs).not.toHaveProperty("stepAccentColor");
+    } finally {
+      await harness.lifecycle.dispose();
+    }
+  });
+
   it.each(["orb", "sparkle"])(
     "migrates retired sidebar %s without losing preferences",
     async (sidebarLoader) => {
@@ -240,6 +259,54 @@ describe("preferences", () => {
       ).rejects.toThrow();
     } finally {
       await harness.lifecycle.dispose();
+    }
+  });
+});
+
+describe("theme file writes", () => {
+  it("skips unchanged values but writes changed palettes and explicit resets", async () => {
+    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const write = vi.spyOn(themeFiles, "writeCodeTheme");
+    try {
+      plugin(bb);
+      await harness.behavior.callRpc("ensureTheme", null);
+      write.mockClear();
+      await harness.behavior.callRpc("update", {
+        surfaceDepth: "flat",
+        themeAccents: {},
+        fontSize: 18,
+      });
+      expect(write).not.toHaveBeenCalled();
+      await harness.behavior.callRpc("update", { surfaceDepth: "strong" });
+      expect(write).toHaveBeenCalledTimes(1);
+      await harness.behavior.callRpc("update", { surfaceDepth: "strong" });
+      expect(write).toHaveBeenCalledTimes(1);
+      await harness.behavior.callRpc("reset", null);
+      expect(write).toHaveBeenCalledTimes(2);
+    } finally {
+      await harness.lifecycle.dispose();
+      write.mockRestore();
+    }
+  });
+  it("retries a failed file write even when preferences have not changed", async () => {
+    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const write = vi.spyOn(themeFiles, "writeCodeTheme");
+    try {
+      plugin(bb);
+      await harness.behavior.callRpc("ensureTheme", null);
+      write.mockClear();
+      write.mockRejectedValueOnce(new Error("disk unavailable"));
+      const patch = { surfaceDepth: "strong" };
+      expect(await harness.behavior.callRpc("update", patch)).toMatchObject(
+        patch,
+      );
+      await harness.behavior.callRpc("update", patch);
+      expect(write).toHaveBeenCalledTimes(2);
+      await harness.behavior.callRpc("update", patch);
+      expect(write).toHaveBeenCalledTimes(2);
+    } finally {
+      await harness.lifecycle.dispose();
+      write.mockRestore();
     }
   });
 });

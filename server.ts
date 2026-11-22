@@ -57,6 +57,8 @@ export default function plugin(bb: BbPluginApi) {
     }
     // Retire only the removed features; preserve all remaining preferences.
     const retired = new Set([
+      "stepAccent",
+      "stepAccentColor",
       "window",
       "width",
       "iconSet",
@@ -73,6 +75,7 @@ export default function plugin(bb: BbPluginApi) {
   };
   function write(patch: z.infer<typeof patchSchema>, reset = false) {
     const operation = queue.then(async () => {
+      const previous = reset ? null : await read();
       let next;
       if (reset) {
         const stored = await readStored();
@@ -105,14 +108,21 @@ export default function plugin(bb: BbPluginApi) {
           ),
         });
       } else {
-        next = mergePreferences(await read(), patch);
+        next = mergePreferences(previous!, patch);
       }
       await bb.storage.kv.set("preferences", next);
       // The BB theme file carries the palettes, so rewrite it before replying:
       // the dashboard re-applies the theme as soon as the update returns.
       // A failed theme write must not lose the saved preferences; the next
-      // palette change or plugin start writes the file again.
-      if (themeFileKeys.some((key) => key in patch) || reset)
+      // update or plugin start retries the file write.
+      if (
+        themeWriteFailed ||
+        reset ||
+        themeFileKeys.some(
+          (key) =>
+            JSON.stringify(previous?.[key]) !== JSON.stringify(next[key]),
+        )
+      )
         await saveCodeTheme(undefined, next).catch((error: unknown) =>
           bb.log.error(
             `Could not write the Picasso BB theme: ${String(error)}`,
@@ -124,17 +134,24 @@ export default function plugin(bb: BbPluginApi) {
     queue = operation.catch(() => {});
     return operation;
   }
+  let themeWriteFailed = false;
   let codeThemeQueue: Promise<unknown> = Promise.resolve();
   function saveCodeTheme(
     change?: z.infer<typeof codeThemeChange>,
     prefs?: Preferences,
   ) {
     const operation = codeThemeQueue.then(async () => {
-      await writeCodeTheme(
-        bb.server.experimental_dataDir,
-        change,
-        prefs ?? (await read()),
-      );
+      try {
+        await writeCodeTheme(
+          bb.server.experimental_dataDir,
+          change,
+          prefs ?? (await read()),
+        );
+        themeWriteFailed = false;
+      } catch (error) {
+        themeWriteFailed = true;
+        throw error;
+      }
       return null;
     });
     codeThemeQueue = operation.catch(() => {});

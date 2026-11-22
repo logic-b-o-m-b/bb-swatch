@@ -12,6 +12,9 @@ import {
   definePluginApp,
   useRpc,
   useRealtime,
+  useRealtimeConnectionState,
+  useSidebarSplitLayout,
+  type PluginSidebarSplitLayout,
   useSdk,
   Markdown,
   experimental_Diff as Diff,
@@ -23,6 +26,8 @@ import type { rpcContract } from "./server";
 import {
   defaults,
   mergePreferences,
+  composePatches,
+  withoutConfirmed,
   contrastRatio,
   loaderOptions,
   sidebarLoaderOptions,
@@ -51,12 +56,14 @@ type State = {
   loaded: boolean;
   pending: number;
   error: string | null;
+  unsaved: PreferencesPatch | null;
 };
 let state: State = {
   prefs: defaults,
   loaded: false,
   pending: 0,
   error: null,
+  unsaved: null,
 };
 const listeners = new Set<() => void>();
 function emit(patch: Partial<State>) {
@@ -75,9 +82,20 @@ function useAppearance() {
   );
 }
 let save: (patch: PreferencesPatch) => Promise<boolean> = async () => false;
+let splitLayout: PluginSidebarSplitLayout | null = null;
+let retrySave: () => Promise<boolean> = async () => false;
 let reset: () => void = () => {};
 function AppearanceService() {
   const { theme } = useCodeTheme();
+  const layout = useSidebarSplitLayout();
+  useLayoutEffect(() => {
+    splitLayout = layout;
+    return () => {
+      splitLayout = null;
+    };
+  }, [layout]);
+  const connection = useRealtimeConnectionState();
+  const previousConnection = useRef(connection);
   const { loaded, pending, prefs } = useAppearance();
   const sdk = useSdk();
   const rpc = useRpc<typeof rpcContract>();
@@ -118,8 +136,15 @@ function AppearanceService() {
       event: "system:config-changed",
       callback: refreshTheme,
     });
+    const unsubscribeConnection = sdk.subscribe({
+      event: "realtime:connection",
+      callback: ({ reconnected }) => {
+        if (reconnected) void refreshTheme();
+      },
+    });
     void refreshTheme();
     return () => {
+      unsubscribeConnection();
       request?.abort();
       unsubscribe();
     };
@@ -140,46 +165,86 @@ function AppearanceService() {
   useEffect(() => {
     let live = true;
     let version = 0;
-    let queue: Promise<unknown> = Promise.resolve();
+    type Queued = {
+      patch: PreferencesPatch;
+      revision: number;
+      done: Promise<boolean>;
+    };
+    let inFlight: Promise<boolean> | null = null;
+    let queued: Queued | null = null;
+    const idle = () => state.pending === 0 && queued === null;
     const load = async () => {
+      if (!idle()) return;
       const revision = version;
       try {
-        const prefs = await rpc.call("get");
-        if (live && revision === version && state.pending === 0)
+        const prefs = preferencesSchema.parse(await rpc.call("get"));
+        if (live && revision === version && idle())
           emit({
-            prefs: preferencesSchema.parse(prefs),
+            prefs: mergePreferences(prefs, state.unsaved ?? {}),
             loaded: true,
-            error: null,
+            error: state.unsaved ? state.error : null,
           });
       } catch (error) {
-        if (live) emit({ error: String(error) });
+        if (live && revision === version && idle())
+          emit({ error: String(error) });
       }
     };
     void load();
+    const send = async (patch: PreferencesPatch, revision: number) => {
+      try {
+        const prefs = await rpc.call("update", patch);
+        if (!live) return true;
+        const unsaved = withoutConfirmed(state.unsaved, patch);
+        emit({
+          unsaved,
+          ...(revision === version
+            ? { prefs: mergePreferences(prefs, unsaved ?? {}), loaded: true }
+            : {}),
+          error: unsaved ? state.error : null,
+        });
+        return true;
+      } catch (error) {
+        if (live)
+          emit({
+            unsaved: composePatches(state.unsaved, patch),
+            error: `Could not save: ${String(error)}. Retry saving your changes.`,
+          });
+        return false;
+      }
+    };
     save = (patch) => {
       const checked = mergePreferences(state.prefs, patch);
       const revision = ++version;
-      emit({ prefs: checked, pending: state.pending + 1, error: null });
-      const operation = queue.then(async () => {
-        try {
-          const prefs = await rpc.call("update", patch);
-          if (live && revision === version) {
-            emit({ prefs });
-          }
-          return true;
-        } catch (error) {
-          if (live)
-            emit({
-              error: `Could not save: ${String(error)}. Retry saving your changes.`,
-            });
-          return false;
-        } finally {
+      emit({ prefs: checked });
+      if (queued) {
+        queued.patch = composePatches(queued.patch, patch);
+        queued.revision = revision;
+        return queued.done;
+      }
+      const entry = { patch, revision } as Queued;
+      entry.done = (inFlight ?? Promise.resolve()).then(() => {
+        if (queued === entry) queued = null;
+        if (!live) return false;
+        emit({ pending: state.pending + 1 });
+        inFlight = send(entry.patch, entry.revision).finally(() => {
           if (live) emit({ pending: Math.max(0, state.pending - 1) });
-        }
+        });
+        return inFlight;
       });
-      queue = operation;
-      return operation;
+      queued = entry;
+      return entry.done;
     };
+    const retry = async (): Promise<boolean> => {
+      // A newer queued edit must settle before retrying an older failed patch.
+      if (!idle()) await (queued?.done ?? inFlight);
+      if (!live) return false;
+      if (!idle()) return retry();
+      if (state.unsaved) return save(state.unsaved);
+      // A reconnect can fail to read after the dashboard has already loaded.
+      if (state.error) await load();
+      return state.error === null;
+    };
+    retrySave = retry;
     reset = () => {
       const {
         themeVariant,
@@ -206,16 +271,22 @@ function AppearanceService() {
       });
     };
     const refresh = () => {
-      if (state.pending === 0) void load();
+      if (idle()) void load();
     };
     refreshRemote = refresh;
     return () => {
       live = false;
       save = async () => false;
+      retrySave = async () => false;
       reset = () => {};
       refreshRemote = () => {};
     };
   }, [rpc]);
+  useEffect(() => {
+    const was = previousConnection.current;
+    previousConnection.current = connection;
+    if (connection === "connected" && was !== "connected") refreshRemote();
+  }, [connection]);
   useRealtime("changed", () => refreshRemote());
   return (
     <style>{`
@@ -894,12 +965,13 @@ function contrastReport(prefs: Preferences) {
         textColor: variant.textColor,
         accentColor: prefs.themeAccents[prefs.themeVariant] ?? variant.accent,
       };
-  const fileLink =
-    prefs.fileLinkStyle === "accent"
-      ? colors.accentColor
-      : prefs.fileLinkStyle === "custom"
-        ? prefs.fileLinkColor
-        : undefined;
+  const fileLink = prefs.customColors
+    ? prefs.fileLinkColor
+    : (prefs.themeFileLinkColors[prefs.themeVariant] ??
+      readTokenColor(
+        "--file-accent",
+        themeFileLinkDefault(prefs.themeVariant),
+      ));
   const items = (
     [
       ["Text", colors.textColor, 4.5],
@@ -1211,7 +1283,6 @@ function Typography() {
 }
 function Steps({ onGrouping }: { onGrouping: (grouped: boolean) => void }) {
   const sdk = useSdk();
-  const { prefs } = useAppearance();
   const [message, setMessage] = useState("");
   return (
     <>
@@ -1274,29 +1345,6 @@ function Steps({ onGrouping }: { onGrouping: (grouped: boolean) => void }) {
         title="Wrap diff lines"
         description="Wrap text in timeline diffs to fit the available width."
       />
-      <h2>Accent</h2>
-      <Choice
-        name="stepAccent"
-        title="Step accent"
-        description="Color of file names in tool rows and the New divider."
-        options={["file", "theme", "custom"]}
-        optionLabels={{
-          file: "File accent",
-          theme: "Theme accent",
-          custom: "Custom",
-        }}
-      />
-      {prefs.stepAccent === "custom" && (
-        <Row title="Step accent color">
-          <input
-            aria-label="Step accent color"
-            type="color"
-            value={prefs.stepAccentColor}
-            onChange={(e) => void save({ stepAccentColor: e.target.value })}
-          />
-          <code>{prefs.stepAccentColor}</code>
-        </Row>
-      )}
       <h2>Phones</h2>
       <Toggle
         name="phoneRows"
@@ -1399,7 +1447,9 @@ function Dashboard() {
                   {current.pending
                     ? "Saving…"
                     : current.loaded
-                      ? "✓ Saved automatically"
+                      ? current.unsaved
+                        ? "Changes not saved"
+                        : "✓ Saved automatically"
                       : "Loading…"}
                 </span>
                 <button onClick={() => reset()} disabled={!current.loaded}>
@@ -1413,7 +1463,7 @@ function Dashboard() {
               {current.error}
               <button
                 onClick={() =>
-                  current.loaded ? save(current.prefs) : refreshRemote()
+                  current.loaded ? void retrySave() : refreshRemote()
                 }
               >
                 {current.loaded ? "Retry saving" : "Retry loading"}
@@ -1449,7 +1499,8 @@ function Dashboard() {
                   darkVariant={current.prefs.darkVariant}
                   loaded={current.loaded}
                   preferenceError={current.error}
-                  onSelect={(themeVariant) => {
+                  onSelect={async (themeVariant) => {
+                    if (state.unsaved && !(await retrySave())) return false;
                     const prefs = state.prefs;
                     const slot =
                       themeVariants[themeVariant].mode === "Light"
@@ -1487,32 +1538,7 @@ function Dashboard() {
                       refreshRemote();
                       return;
                     }
-                    const {
-                      themeVariant,
-                      lightVariant,
-                      darkVariant,
-                      themeAccents,
-                      themeGradients,
-                      customColors,
-                      backgroundColor,
-                      panelColor,
-                      textColor,
-                      accentColor,
-                    } = current.prefs;
-                    void save({
-                      themeVariant,
-                      lightVariant,
-                      darkVariant,
-                      themeGradients,
-                      themeAccents: {
-                        [themeVariant]: themeAccents[themeVariant] ?? null,
-                      },
-                      customColors,
-                      backgroundColor,
-                      panelColor,
-                      textColor,
-                      accentColor,
-                    });
+                    void retrySave();
                   }}
                 >
                   <SurfacesAndLines />
@@ -1797,19 +1823,44 @@ function Diagram({
     </div>
   );
 }
-function jumpPrompt(direction: number) {
-  const prompts = [
+// BB 0.50.1 marks split panes with data-split-pane-id. data-thread-window
+// is only a boundary (its value is empty); the public SDK supplies the ids.
+const splitPaneSelector = "[data-split-pane-id]";
+const focusedPaneSelector = `${splitPaneSelector}[data-focused="true"]`;
+const threadWindowSelector = "[data-thread-window]";
+function promptViewport(threadId: string | null) {
+  const viewports = [
     ...document.querySelectorAll<HTMLElement>(
+      ".thread-scrollbar:has([data-timeline-row-list])",
+    ),
+  ];
+  const panes = splitLayout?.panes.filter((pane) => pane.threadId === threadId);
+  const pane = panes?.find((pane) => pane.isFocused) ?? panes?.[0];
+  const byThread =
+    pane &&
+    viewports.find(
+      (node) =>
+        node.closest(splitPaneSelector)?.getAttribute("data-split-pane-id") ===
+        pane.paneId,
+    );
+  const byFocus =
+    viewports.find((node) =>
+      node.closest(threadWindowSelector)?.contains(document.activeElement),
+    ) ?? viewports.find((node) => node.closest(focusedPaneSelector));
+  return byThread ?? byFocus ?? viewports[0];
+}
+function jumpPrompt(direction: number, threadId: string | null) {
+  const viewport = promptViewport(threadId);
+  if (!viewport) return;
+  const prompts = [
+    ...viewport.querySelectorAll<HTMLElement>(
       '[data-message-column]:has(>[class~="ml-auto"])',
     ),
   ];
   const visible = prompts.filter(
     (node) => node.getBoundingClientRect().height > 0,
   );
-  const viewport = document.querySelector<HTMLElement>(
-    ".thread-scrollbar:has([data-timeline-row-list])",
-  );
-  const top = (viewport?.getBoundingClientRect().top ?? 0) + 35;
+  const top = viewport.getBoundingClientRect().top + 35;
   const target =
     direction < 0
       ? [...visible]
@@ -1913,14 +1964,14 @@ export default definePluginApp((app) => {
     title: "Picasso: previous prompt",
     defaultShortcut: { key: "ArrowUp", mod: true, alt: true },
     isAvailable: (context) => Boolean(context.threadId),
-    run: () => jumpPrompt(-1),
+    run: (context) => jumpPrompt(-1, context.threadId),
   });
   app.commands.register({
     id: "next-prompt",
     title: "Picasso: next prompt",
     defaultShortcut: { key: "ArrowDown", mod: true, alt: true },
     isAvailable: (context) => Boolean(context.threadId),
-    run: () => jumpPrompt(1),
+    run: (context) => jumpPrompt(1, context.threadId),
   });
   app.commands.register({
     id: "density",

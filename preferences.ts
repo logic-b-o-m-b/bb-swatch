@@ -119,8 +119,6 @@ export const preferencesSchema = z
     surfaceDepth: z.enum(["flat", "subtle", "strong"]).default("flat"),
     lineStrength: z.enum(["flat", "soft", "normal", "strong"]).default("flat"),
     sidebarSurface: z.enum(["auto", "canvas", "panel"]).default("auto"),
-    stepAccent: z.enum(["file", "theme", "custom"]).default("file"),
-    stepAccentColor: hex.default("#7aa2f7"),
     appFonts: z.boolean().default(false),
     terminalFont: font.default(""),
     // Optional custom-color overrides; "" means derived from the palette.
@@ -181,8 +179,8 @@ export const themeFileKeys = [
   "surfaceDepth",
   "lineStrength",
   "sidebarSurface",
-  "stepAccent",
-  "stepAccentColor",
+  "themeFileLinkColors",
+  "fileLinkColor",
   "appFonts",
   "font",
   "codeFont",
@@ -198,6 +196,44 @@ export const themeFileKeys = [
 export type PreferencesPatch = z.infer<typeof patchSchema>;
 export type Preferences = z.infer<typeof preferencesSchema>;
 export const defaults = preferencesSchema.parse({});
+
+const recordKeys = [
+  "themeAccents",
+  "themeFileLinkColors",
+  "themeGradientIntensity",
+] as const satisfies readonly (keyof PreferencesPatch)[];
+
+/** Equivalent to applying a and then b, including explicit record deletions. */
+export function composePatches(
+  a: PreferencesPatch | null,
+  b: PreferencesPatch,
+): PreferencesPatch {
+  const next = { ...a, ...b };
+  for (const key of recordKeys)
+    if (a?.[key] || b[key]) next[key] = { ...a?.[key], ...b[key] } as never;
+  return next;
+}
+
+/** Remove only fields/variants superseded by a later successful write. */
+export function withoutConfirmed(
+  unsaved: PreferencesPatch | null,
+  confirmed: PreferencesPatch,
+): PreferencesPatch | null {
+  if (!unsaved) return null;
+  const next: Record<string, unknown> = { ...unsaved };
+  for (const key of Object.keys(confirmed) as (keyof PreferencesPatch)[]) {
+    if (!(recordKeys as readonly string[]).includes(key)) {
+      delete next[key];
+      continue;
+    }
+    const rest: Record<string, unknown> = { ...(unsaved[key] as object) };
+    for (const variant of Object.keys(confirmed[key] ?? {}))
+      delete rest[variant];
+    if (Object.keys(rest).length) next[key] = rest;
+    else delete next[key];
+  }
+  return Object.keys(next).length ? (next as PreferencesPatch) : null;
+}
 
 export function mergePreferences(
   current: Preferences,

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- Retry failed preference edits exactly, including cleared palette colors; keep outstanding edits and errors visible until saved.
+- Coalesce rapid preference edits into one pending write and skip unchanged theme files, while retrying failed file writes.
+- Refresh preferences and active theme after reconnecting.
+- Target prompt navigation at the command's thread in split panes, with a focused-pane fallback.
+- Preserve expanded image stacks and scrollbar elements during CSS-only edits; clean up stacks when their images or content change.
+- Re-selecting the active palette restores its light/dark mode in BB.
+
+- Remove Steps → Accent. File names now always use the theme’s file color.
+- Apply Themes → Custom colors → File link color to the generated theme, so file links and timeline file names share the override.
+
 ## 0.5.1 — 2026-11-20
 
 - Remove the Restyle BB chat switch from the dashboard navigation. The command palette entry Picasso: toggle chat styling still turns chat styling off and on.

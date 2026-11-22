@@ -25,6 +25,9 @@ const decorationPreferences = [
   "imageStacks",
   "inactiveScrollbarOpacity",
   "sidebarSpinner",
+  "sidebarLoader",
+  "chatSpinner",
+  "loader",
   "stackTrigger",
   "wrapDiffs",
 ] as const satisfies readonly (keyof Preferences)[];
@@ -412,7 +415,11 @@ export function mountAppearance(initial: Preferences) {
         const imageCount = parent.querySelectorAll(
           "img[data-markdown-image]",
         ).length;
-        if (imageCount < 2 || parent.textContent?.trim()) continue;
+        if (imageCount < 2 || parent.textContent?.trim()) {
+          cleanups.get(parent)?.();
+          cleanups.delete(parent);
+          continue;
+        }
         // Keep the "+N" badge current when more images stream into a stack.
         const hidden = String(imageCount - 1);
         if (parent.getAttribute("data-picasso-stack-more") !== hidden)
@@ -591,12 +598,13 @@ export function mountAppearance(initial: Preferences) {
     prefs = next;
     if (!first && !cssChanged && !decorationsChanged) return;
 
-    clear();
-    document.documentElement.toggleAttribute("data-picasso", prefs.enabled);
     if (cssChanged) {
       appliedCss = css;
       style.textContent = css;
     }
+    if (!first && !decorationsChanged) return;
+    clear();
+    document.documentElement.toggleAttribute("data-picasso", prefs.enabled);
     if (first || enabledChanged) {
       if (prefs.enabled)
         observer.observe(document.body, {

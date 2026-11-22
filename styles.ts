@@ -110,7 +110,7 @@ ${rule(" :is(td,th)", `padding:9px 12px;border:${p.table === "grid" ? "1px solid
 ${p.table === "striped" ? rule(" tr:nth-child(even)", "background:var(--muted)") : ""}
 ${p.table === "bordered" ? rule(" table", `border:1px solid var(--border);border-radius:${p.tableRadius}px`) : ""}
 ${p.table === "minimal" ? rule(" td", "border:0") : ""}
-${p.fileLinkStyle !== "native" ? rule(' a:is([href^="file:"],[data-clipboard-inline-code],[data-cp-file-link])', `color:${p.fileLinkStyle === "accent" ? "var(--primary)" : p.fileLinkColor}!important;text-decoration-color:currentColor`) + rule(' a:is([href^="file:"],[data-clipboard-inline-code],[data-cp-file-link]) :is(code,span)', "color:inherit!important") : ""}
+${rule(' a:is([href^="file:"],[data-clipboard-inline-code],[data-cp-file-link])', "color:var(--file-accent,var(--primary))!important;text-decoration-color:currentColor") + rule(' a:is([href^="file:"],[data-clipboard-inline-code],[data-cp-file-link]) :is(code,span)', "color:inherit!important")}
 ${rule(" pre", `padding:16px;border-radius:8px;overflow:auto;background:var(--surface-recessed,var(--muted));${p.codeBlock === "gutter" ? "border-left:3px solid var(--primary)" : p.codeBlock === "bare" ? "border:0;background:transparent" : "border:1px solid var(--border-seam,var(--border))"}`)}
 ${rule(" div:has(>pre.bb-code-highlight)", `border-radius:8px;overflow:hidden;${p.codeBlock === "bare" ? "border:0;background:transparent" : p.codeBlock === "gutter" ? "border:0;border-left:3px solid var(--primary)" : "border:1px solid var(--border-seam,var(--border))"}`)}
 ${rule(" pre.bb-code-highlight", "border:0;border-radius:0")}

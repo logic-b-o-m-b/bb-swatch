@@ -73,12 +73,11 @@ export function ThemePicker({
   }, [sdk]);
 
   async function select(next: ThemeVariant) {
-    if (
-      !loaded ||
-      pending ||
-      (next === variant && isActive && !preferenceError)
-    )
+    if (!loaded || pending) return;
+    if (next === variant && isActive && !preferenceError) {
+      syncBbMode(themeVariants[next].mode === "Dark" ? "dark" : "light");
       return;
+    }
     setPending(next);
     setChangeError("");
     try {

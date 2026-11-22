@@ -665,3 +665,79 @@ describe("multi-chat performance", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("decoration updates", () => {
+  function stack() {
+    const node = viewport();
+    node.querySelector("[data-timeline-row-list]")!.innerHTML =
+      "<div data-message-column><div data-markdown-preview><p><img data-markdown-image><img data-markdown-image></p></div></div>";
+    const prefs = { ...defaults, imageStacks: true, alwaysScrollbar: true };
+    const appearance = mountAppearance(prefs);
+    cleanup = appearance.dispose;
+    return { prefs, appearance, paragraph: node.querySelector("p")! };
+  }
+  it("preserves expanded stacks and the same rail during CSS-only edits", () => {
+    const { prefs, appearance, paragraph } = stack();
+    paragraph
+      .parentElement!.querySelector<HTMLButtonElement>(".cp-stack-toggle")!
+      .click();
+    const rail = document.querySelector(".cp-scroll-rail");
+    const css = document.head.querySelector("style[data-picasso-owned]")!;
+    const before = css.textContent;
+    appearance.update({ ...prefs, fontSize: 20 });
+    expect(paragraph.classList.contains("cp-stack-open")).toBe(true);
+    expect(document.querySelector(".cp-scroll-rail")).toBe(rail);
+    expect(css.textContent).not.toBe(before);
+    appearance.update({ ...prefs, imageStacks: false });
+    expect(paragraph.classList.contains("cp-stack")).toBe(false);
+    expect(
+      paragraph.parentElement!.querySelector(".cp-stack-toggle"),
+    ).toBeNull();
+  });
+  it.each(["text", "one image", "text node"])(
+    "cleans up when a stack becomes %s",
+    async (change) => {
+      vi.useFakeTimers();
+      const { paragraph } = stack();
+      if (change === "text") paragraph.innerHTML = "Only text remains";
+      if (change === "one image") paragraph.querySelector("img")!.remove();
+      if (change === "text node")
+        paragraph.append(document.createTextNode("caption"));
+      await settleChanges();
+      expect(paragraph.classList.contains("cp-stack")).toBe(false);
+      expect(paragraph.hasAttribute("data-picasso-stack-more")).toBe(false);
+      expect(
+        paragraph.parentElement!.querySelector(".cp-stack-toggle"),
+      ).toBeNull();
+    },
+  );
+  it("keeps a valid stack and updates its badge as more images arrive", async () => {
+    vi.useFakeTimers();
+    const { paragraph } = stack();
+    const toggle =
+      paragraph.parentElement!.querySelector<HTMLButtonElement>(
+        ".cp-stack-toggle",
+      )!;
+    toggle.click();
+    const img = document.createElement("img");
+    img.setAttribute("data-markdown-image", "");
+    paragraph.append(img);
+    await settleChanges();
+    expect(paragraph.classList.contains("cp-stack-open")).toBe(true);
+    expect(paragraph.getAttribute("data-picasso-stack-more")).toBe("2");
+    expect(paragraph.parentElement!.querySelector(".cp-stack-toggle")).toBe(
+      toggle,
+    );
+  });
+  it("updates spinner decorations when their controls change", () => {
+    document.body.innerHTML =
+      '<div data-message-column><div role="status" aria-label="Working"></div></div><span aria-label="Thread working"></span>';
+    const appearance = mountAppearance({ ...defaults, sidebarLoader: "bb" });
+    cleanup = appearance.dispose;
+    expect(document.querySelector(".cp-sidebar-spinner")).toBeNull();
+    appearance.update({ ...defaults, sidebarLoader: "matrix" });
+    expect(document.querySelector(".cp-sidebar-spinner")).not.toBeNull();
+    appearance.update({ ...defaults, sidebarSpinner: false });
+    expect(document.querySelector(".cp-sidebar-spinner")).toBeNull();
+  });
+});

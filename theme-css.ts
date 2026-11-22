@@ -433,14 +433,12 @@ export function resolveVariantTokens(
   if (custom && prefs.mergedColor)
     tokens.set("--pr-merged", readableOn(prefs.mergedColor, background, 3));
 
-  // Steps: accent for tool/timeline rows.
-  if (prefs.stepAccent === "theme")
-    tokens.set("--timeline-accent", "var(--primary)");
-  if (prefs.stepAccent === "custom")
-    tokens.set(
-      "--timeline-accent",
-      readableOn(prefs.stepAccentColor, background, 3),
-    );
+  // File links and timeline file names share the active theme's file color.
+  const fileColor = custom
+    ? prefs.fileLinkColor
+    : prefs.themeFileLinkColors[variant];
+  if (fileColor) tokens.set("--file-accent", fileColor);
+  tokens.set("--timeline-accent", "var(--file-accent)");
 
   return tokens;
 }
