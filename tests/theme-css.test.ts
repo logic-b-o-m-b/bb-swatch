@@ -49,11 +49,11 @@ describe("generated BB theme", () => {
     const light = tokens(css, ":root, .light");
     const dark = tokens(css, ".dark");
     expect(light).toMatchObject({
-      "--canvas": "#f4f4fa",
-      "--ink": "#1a1a2e",
+      "--canvas": "#f6f5fb",
+      "--ink": "#1f1d33",
       "--primary": "#c806bf",
-      "--surface-recessed": "#f0f0f8",
-      "--border": "#d8d8e8",
+      "--surface-recessed": "#eae8f4",
+      "--border": "#dcd9ea",
     });
     expect(dark).toMatchObject({
       "--canvas": "#06060e",
@@ -124,7 +124,7 @@ describe("generated BB theme", () => {
       "--border": "#272b32",
     });
     const light = tokens(css, ":root, .light");
-    expect(light["--canvas"]).toBe("#f4f4fa");
+    expect(light["--canvas"]).toBe("#f6f5fb");
     expect(light["--background"]).toBeUndefined();
   });
 });
@@ -413,7 +413,7 @@ describe("server theme file", () => {
       await harness.behavior.callRpc("update", { darkVariant: "ayu-dark" });
       const css = await readFile(themeFile, "utf8");
       expect(tokens(css, ".dark")["--canvas"]).toBe("#10141c");
-      expect(tokens(css, ":root, .light")["--canvas"]).toBe("#f4f4fa");
+      expect(tokens(css, ":root, .light")["--canvas"]).toBe("#f6f5fb");
       const manifest = JSON.parse(
         await readFile(join(dataDir, "theme", "picasso", "theme.json"), "utf8"),
       );

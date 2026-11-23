@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Light themes: clearer layering. Panels now stand apart from the background (Picasso Light, Linear Light, Bluloco Light, Ayu Light, Tokyo Day), sidebars no longer match white cards, and Tokyo Day and Catppuccin Latte cards are raised above the canvas.
+- Ayu Light uses a warm paper background, darker body text and real red, amber and green status text (were gray). Its delete button is a darker red with white text.
+- Catppuccin Latte and Nord Light status text keeps its hue at 4.5:1 or more; Bluloco Light warning text is gold.
+- Text hierarchy: Tokyo Day muted text is now clearly lighter than body text; Picasso Light and Linear Light body text is slightly softer.
+- File link defaults: Catppuccin Latte blue `#1e5fe0`, Ayu Light `#0f6f9f`, Nord Light frost blue `#3a6d9a` (was green), Linear Light `#2f4fc0`. Remembered file link edits are kept.
+
 ## 0.5.2 — 2026-11-22
 
 - Use Tabler’s Color Swatch icon for Picasso branding, navigation and the dashboard.

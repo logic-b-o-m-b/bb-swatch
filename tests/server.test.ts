@@ -107,7 +107,7 @@ describe("preferences", () => {
       plugin(bb);
       expect(await harness.behavior.callRpc("reset", null)).toMatchObject({
         themeVariant: "nord-light",
-        fileLinkColor: "#297a06",
+        fileLinkColor: "#3a6d9a",
       });
       await harness.behavior.callRpc("update", { themeVariant: "ayu-dark" });
       expect(await harness.behavior.callRpc("reset", null)).toMatchObject({
