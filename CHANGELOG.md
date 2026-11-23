@@ -7,6 +7,7 @@
 - Catppuccin Latte and Nord Light status text keeps its hue at 4.5:1 or more; Bluloco Light warning text is gold.
 - Text hierarchy: Tokyo Day muted text is now clearly lighter than body text; Picasso Light and Linear Light body text is slightly softer.
 - File link defaults: Catppuccin Latte blue `#1e5fe0`, Ayu Light `#0f6f9f`, Nord Light frost blue `#3a6d9a` (was green), Linear Light `#2f4fc0`. Remembered file link edits are kept.
+- Code themes: add the original Ayu Light, Ayu Dark, Bluloco Light, Bluloco Dark, Tokyo Night and Tokyo Day syntax themes.
 
 ## 0.5.2 — 2026-11-22
 

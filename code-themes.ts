@@ -13,6 +13,9 @@ const darkThemes = {
   dracula: "Dracula",
   "nightfall.json": "Nightfall",
   "xcode-dark.json": "Xcode Dark",
+  "ayu-dark": "Ayu Dark",
+  "bluloco-dark.json": "Bluloco Dark",
+  "tokyo-night": "Tokyo Night",
 } as const;
 
 const lightThemes = {
@@ -23,6 +26,9 @@ const lightThemes = {
   "catppuccin-latte": "Catppuccin Latte",
   "solarized-light": "Solarized Light",
   "xcode-light.json": "Xcode Light",
+  "ayu-light": "Ayu Light",
+  "bluloco-light.json": "Bluloco Light",
+  "tokyo-day.json": "Tokyo Day",
 } as const;
 
 export const codeThemes = { dark: darkThemes, light: lightThemes };

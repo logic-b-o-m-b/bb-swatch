@@ -12,7 +12,11 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { writeCodeTheme } from "../code-theme-files";
 import { buildThemeCss } from "../theme-css";
-import { codeThemeChange, picassoCodeThemeId } from "../code-themes";
+import {
+  codeThemeChange,
+  codeThemes,
+  picassoCodeThemeId,
+} from "../code-themes";
 import { defaults } from "../preferences";
 import { chatCss } from "../styles";
 
@@ -194,4 +198,20 @@ it("uses code token colors without changing the Markdown background", () => {
   expect(css).not.toContain("background");
   expect(chatCodeThemeCss({ ...theme, name: "pierre-dark" })).toBe("");
   expect(chatCodeThemeCss({ ...theme, name: "pierre-light" })).toBe("");
+});
+
+it("ships every packaged code theme with its mode and name", async () => {
+  for (const mode of ["dark", "light"] as const) {
+    for (const [file, label] of Object.entries(codeThemes[mode])) {
+      if (!file.endsWith(".json")) continue;
+      const theme = JSON.parse(
+        await readFile(
+          new URL(`../themes/code/${file}`, import.meta.url),
+          "utf8",
+        ),
+      );
+      expect(theme).toMatchObject({ displayName: label, type: mode });
+      expect(theme.tokenColors.length).toBeGreaterThan(0);
+    }
+  }
 });
