@@ -4,7 +4,7 @@ import { chatWorkingRows } from "./sidebar-spinners";
 
 let scrollbarId = 0;
 const sidebarWorkingIcon =
-  '[aria-label="Thread working"]:not([data-picasso-owned])';
+  '[aria-label="Thread working"]:not([data-swatch-owned])';
 
 const chatScrollViewport = ".thread-scrollbar:has([data-timeline-row-list])";
 const codeScrollViewport = "[data-cp-code-preview]";
@@ -76,7 +76,7 @@ export function mountAppearance(initial: Preferences) {
   let stopped = false;
   let appliedCss: string | undefined;
   const style = document.createElement("style");
-  style.dataset.picassoOwned = "";
+  style.dataset.swatchOwned = "";
   document.head.append(style);
   const owned = new Set<Element>();
   const cleanups = new Map<Element, () => void>();
@@ -99,7 +99,7 @@ export function mountAppearance(initial: Preferences) {
     ];
   }
   const own = <T extends Element>(element: T): T => {
-    element.setAttribute("data-picasso-owned", "");
+    element.setAttribute("data-swatch-owned", "");
     owned.add(element);
     return element;
   };
@@ -121,7 +121,7 @@ export function mountAppearance(initial: Preferences) {
     rail.setAttribute("aria-valuemin", "0");
     rail.tabIndex = 0;
     const oldId = viewport.getAttribute("id");
-    if (!viewport.id) viewport.id = `picasso-scroll-${++scrollbarId}`;
+    if (!viewport.id) viewport.id = `swatch-scroll-${++scrollbarId}`;
     rail.setAttribute("aria-controls", viewport.id);
     const thumb = document.createElement("div");
     thumb.className = "cp-scroll-thumb";
@@ -394,17 +394,17 @@ export function mountAppearance(initial: Preferences) {
         .exec(quote.textContent ?? "")?.[1]
         .toLowerCase();
       if (!type) {
-        if (quote.hasAttribute("data-picasso-callout")) {
+        if (quote.hasAttribute("data-swatch-callout")) {
           cleanups.get(quote)?.();
           cleanups.delete(quote);
         }
         continue;
       }
-      if (quote.getAttribute("data-picasso-callout") !== type)
-        quote.setAttribute("data-picasso-callout", type);
+      if (quote.getAttribute("data-swatch-callout") !== type)
+        quote.setAttribute("data-swatch-callout", type);
       if (!cleanups.has(quote))
         cleanups.set(quote, () =>
-          quote.removeAttribute("data-picasso-callout"),
+          quote.removeAttribute("data-swatch-callout"),
         );
     }
     if (prefs.imageStacks)
@@ -422,8 +422,8 @@ export function mountAppearance(initial: Preferences) {
         }
         // Keep the "+N" badge current when more images stream into a stack.
         const hidden = String(imageCount - 1);
-        if (parent.getAttribute("data-picasso-stack-more") !== hidden)
-          parent.setAttribute("data-picasso-stack-more", hidden);
+        if (parent.getAttribute("data-swatch-stack-more") !== hidden)
+          parent.setAttribute("data-swatch-stack-more", hidden);
         if (cleanups.has(parent)) continue;
         parent.classList.add("cp-stack");
         const button = own(document.createElement("button"));
@@ -448,7 +448,7 @@ export function mountAppearance(initial: Preferences) {
         button.addEventListener("click", toggle);
         cleanups.set(parent, () => {
           parent.classList.remove("cp-stack", "cp-stack-open");
-          parent.removeAttribute("data-picasso-stack-more");
+          parent.removeAttribute("data-swatch-stack-more");
           parent.removeEventListener("mouseenter", openOnHover);
           parent.removeEventListener("mouseleave", closeOnLeave);
           button.removeEventListener("click", toggle);
@@ -530,7 +530,7 @@ export function mountAppearance(initial: Preferences) {
         record.target instanceof Element
           ? record.target
           : record.target.parentElement;
-      if (target?.closest("[data-picasso-owned]")) continue;
+      if (target?.closest("[data-swatch-owned]")) continue;
       if (record.type === "attributes") {
         const chatRow = target?.closest(
           `${chatWorkingRows},.cp-chat-spinner-host`,
@@ -549,7 +549,7 @@ export function mountAppearance(initial: Preferences) {
       }
       const changed = [...record.addedNodes, ...record.removedNodes].filter(
         (node) =>
-          !(node instanceof Element && node.hasAttribute("data-picasso-owned")),
+          !(node instanceof Element && node.hasAttribute("data-swatch-owned")),
       );
       if (record.type !== "characterData" && !changed.length) continue;
       removed ||= record.removedNodes.length > 0;
@@ -604,7 +604,7 @@ export function mountAppearance(initial: Preferences) {
     }
     if (!first && !decorationsChanged) return;
     clear();
-    document.documentElement.toggleAttribute("data-picasso", prefs.enabled);
+    document.documentElement.toggleAttribute("data-swatch", prefs.enabled);
     if (first || enabledChanged) {
       if (prefs.enabled)
         observer.observe(document.body, {
@@ -633,7 +633,7 @@ export function mountAppearance(initial: Preferences) {
       for (const node of owned) node.remove();
       owned.clear();
       style.remove();
-      document.documentElement.removeAttribute("data-picasso");
+      document.documentElement.removeAttribute("data-swatch");
     },
   };
 }

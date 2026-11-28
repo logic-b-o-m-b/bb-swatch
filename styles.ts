@@ -1,7 +1,7 @@
 import type { Preferences } from "./preferences";
 import { sidebarSpinnerCss } from "./sidebar-spinners";
 /** Only validated preferences reach this builder. Font strings cannot contain CSS syntax. */
-export function chatCss(p: Preferences, scope = "html[data-picasso]") {
+export function chatCss(p: Preferences, scope = "html[data-swatch]") {
   if (!p.enabled) return "";
   const md = `${scope} :is([data-message-column] [data-markdown-preview],.cp-preview-markdown,.cp-user [data-markdown-preview])`;
   const rule = (selector: string, css: string) => `${md}${selector}{${css}}`;
@@ -35,7 +35,7 @@ export function chatCss(p: Preferences, scope = "html[data-picasso]") {
     rotationScale = 1,
   ) =>
     `${selector}{display:inline-block;box-sizing:border-box;width:${p.loaderSize}px;height:${p.loaderSize}px;color:var(--primary);vertical-align:middle;animation:cp-spin ${1.5 * rotationScale}s linear infinite;${spinnerStyle[kind as keyof typeof spinnerStyle] ?? "animation:none"}}`;
-  const callout = " :is([data-callout],[data-picasso-callout])";
+  const callout = " :is([data-callout],[data-swatch-callout])";
   const calloutIcons = {
     note: "ⓘ",
     tip: "✦",
@@ -43,7 +43,7 @@ export function chatCss(p: Preferences, scope = "html[data-picasso]") {
     warning: "⚠︎",
     caution: "⛔︎",
   };
-  // Status tokens come from the active BB theme (every Picasso variant defines them).
+  // Status tokens come from the active BB theme (every Swatch variant defines them).
   const calloutColors = {
     note: "var(--primary)",
     tip: "var(--success,#10b981)",
@@ -89,7 +89,7 @@ ${scope} .cp-stack{display:flex;gap:10px;overflow-x:auto;padding:8px;align-items
 ${scope} .cp-stack:not(.cp-stack-open)>:not(:first-child){margin-left:-90px;transform:rotate(4deg)}
 ${scope} .cp-stack img{max-width:240px;cursor:pointer}
 ${scope} .cp-stack:not(.cp-stack-open){position:relative;width:fit-content;max-width:100%}
-${scope} .cp-stack:not(.cp-stack-open)[data-picasso-stack-more]::after,${scope} .cp-stack-count{content:"+" attr(data-picasso-stack-more);position:absolute;right:18px;bottom:16px;z-index:1;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--background) 82%,transparent);border:1px solid var(--border);color:var(--foreground);font-size:13px;font-weight:600;line-height:18px;pointer-events:none;backdrop-filter:blur(6px)}
+${scope} .cp-stack:not(.cp-stack-open)[data-swatch-stack-more]::after,${scope} .cp-stack-count{content:"+" attr(data-swatch-stack-more);position:absolute;right:18px;bottom:16px;z-index:1;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--background) 82%,transparent);border:1px solid var(--border);color:var(--foreground);font-size:13px;font-weight:600;line-height:18px;pointer-events:none;backdrop-filter:blur(6px)}
 ${scope} .cp-stack-toggle{font-size:12px;color:var(--primary);cursor:pointer}
 ${spinnerRule(spinner, p.loader)}
 ${sidebarSpinnerCss(previewSpinner, p.loader, p.loaderSize)}
@@ -126,7 +126,7 @@ ${rule(`${callout}::before`, `content:var(--cp-callout-icon) / "";position:absol
 ${Object.entries(calloutIcons)
   .map(([type, icon]) =>
     rule(
-      ` :is([data-callout="${type}" i],[data-picasso-callout="${type}"])`,
+      ` :is([data-callout="${type}" i],[data-swatch-callout="${type}"])`,
       `--cp-callout-icon:"${icon}";--cp-callout-color:${calloutColors[type as keyof typeof calloutColors]}`,
     ),
   )

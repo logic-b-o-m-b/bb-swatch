@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import {
   mkdir,
   readFile,
-  readdir,
   rename,
   rm,
   writeFile,
@@ -14,8 +13,7 @@ import { buildThemeCss } from "./theme-css";
 import {
   codeThemePair,
   defaultCodeThemes,
-  picassoCodeThemeId,
-  legacyPicassoThemeId,
+  swatchCodeThemeId,
   type codeThemeChange,
 } from "./code-themes";
 
@@ -37,27 +35,11 @@ export async function writeCodeTheme(
   prefs: Preferences = defaults,
 ) {
   const themeRoot = join(dataDir, "theme");
-  const directory = join(themeRoot, picassoCodeThemeId);
+  const directory = join(themeRoot, swatchCodeThemeId);
   await mkdir(themeRoot, { recursive: true });
-  const entries = await readdir(themeRoot);
-  if (
-    !entries.includes(picassoCodeThemeId) &&
-    entries.includes(legacyPicassoThemeId)
-  ) {
-    // A two-step rename also changes casing on macOS's usual filesystem.
-    const legacy = join(themeRoot, legacyPicassoThemeId);
-    const temporary = join(themeRoot, `.picasso-migration-${randomUUID()}`);
-    await rename(legacy, temporary);
-    try {
-      await rename(temporary, directory);
-    } catch (error) {
-      await rename(temporary, legacy);
-      throw error;
-    }
-  }
   const manifestPath = join(directory, "theme.json");
   const css = buildThemeCss(
-    await readFile(new URL("./themes/picasso.css", import.meta.url), "utf8"),
+    await readFile(new URL("./themes/swatch.css", import.meta.url), "utf8"),
     prefs,
   );
   const readPair = async (path: string) => {
@@ -70,11 +52,7 @@ export async function writeCodeTheme(
     }
   };
   const previous =
-    (await readPair(manifestPath)) ??
-    (await readPair(
-      join(dataDir, "theme", "picasso-code-theme", "theme.json"),
-    )) ??
-    defaultCodeThemes;
+    (await readPair(manifestPath)) ?? defaultCodeThemes;
   const pair = { ...previous, ...change };
   await mkdir(directory, { recursive: true });
   for (const filename of [pair.dark, pair.light].filter((name) =>

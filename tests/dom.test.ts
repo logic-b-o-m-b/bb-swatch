@@ -43,7 +43,7 @@ function viewport() {
   });
   return node;
 }
-it("signals BB when Picasso switches between dark and light", () => {
+it("signals BB when Swatch switches between dark and light", () => {
   const storage = window.localStorage;
   const observed: Array<string | null> = [];
   const onStorage = (event: StorageEvent) => {
@@ -103,8 +103,8 @@ describe("appearance lifecycle", () => {
     );
     expect(node.scrollTop).toBe(40);
     appearance.dispose();
-    expect(document.querySelector("[data-picasso-owned]")).toBeNull();
-    expect(document.documentElement.hasAttribute("data-picasso")).toBe(false);
+    expect(document.querySelector("[data-swatch-owned]")).toBeNull();
+    expect(document.documentElement.hasAttribute("data-swatch")).toBe(false);
     expect(node.classList.contains("cp-scroll-viewport")).toBe(false);
   });
   it("disabling styling removes the scrollbar", () => {
@@ -146,7 +146,7 @@ describe("appearance lifecycle", () => {
     });
     cleanup = appearance.dispose;
     const style = document.querySelector<HTMLStyleElement>(
-      "style[data-picasso-owned]",
+      "style[data-swatch-owned]",
     )!;
     expect(
       [...document.querySelectorAll(".cp-chat-spinner")].map(
@@ -293,9 +293,9 @@ describe("appearance lifecycle", () => {
     const button = () =>
       document.querySelector<HTMLButtonElement>(".cp-stack-toggle")!;
 
-    expect(stack.getAttribute("data-picasso-stack-more")).toBe("1");
+    expect(stack.getAttribute("data-swatch-stack-more")).toBe("1");
     expect(chatCss(prefs)).toContain(
-      'content:"+" attr(data-picasso-stack-more)',
+      'content:"+" attr(data-swatch-stack-more)',
     );
 
     stack.dispatchEvent(new MouseEvent("mouseenter"));
@@ -338,25 +338,25 @@ describe("appearance lifecycle", () => {
     cleanup = appearance.dispose;
     for (const [type, icon] of Object.entries(icons)) {
       expect(
-        document.querySelector(`blockquote[data-picasso-callout="${type}"]`),
+        document.querySelector(`blockquote[data-swatch-callout="${type}"]`),
       ).not.toBeNull();
       expect(chatCss(defaults)).toContain(
-        `[data-callout="${type}" i],[data-picasso-callout="${type}"]){--cp-callout-icon:"${icon}"`,
+        `[data-callout="${type}" i],[data-swatch-callout="${type}"]){--cp-callout-icon:"${icon}"`,
       );
       expect(chatCss(defaults)).toContain(
-        '[data-picasso-callout="warning"]){--cp-callout-icon:"⚠︎";--cp-callout-color:var(--warning,#d97706)',
+        '[data-swatch-callout="warning"]){--cp-callout-icon:"⚠︎";--cp-callout-color:var(--warning,#d97706)',
       );
       expect(chatCss(defaults)).toContain(
-        '[data-picasso-callout="caution"]){--cp-callout-icon:"⛔︎";--cp-callout-color:var(--destructive,#e11d48)',
+        '[data-swatch-callout="caution"]){--cp-callout-icon:"⛔︎";--cp-callout-color:var(--destructive,#e11d48)',
       );
     }
     const quote = document.querySelector("blockquote")!;
     quote.textContent = "[!TIP] Edited";
     await settleChanges();
-    expect(quote.dataset.picassoCallout).toBe("tip");
+    expect(quote.dataset.swatchCallout).toBe("tip");
     quote.textContent = "Ordinary quote";
     await settleChanges();
-    expect(quote.hasAttribute("data-picasso-callout")).toBe(false);
+    expect(quote.hasAttribute("data-swatch-callout")).toBe(false);
   });
 
   it("validates scrollbar limits and rejects font CSS injection", () => {
@@ -631,7 +631,7 @@ describe("multi-chat performance", () => {
     cleanup = appearance.dispose;
     const rails = [...document.querySelectorAll(".cp-scroll-rail")];
     const css = document.head.querySelector(
-      "style[data-picasso-owned]",
+      "style[data-swatch-owned]",
     )?.firstChild;
     expect(rails).toHaveLength(4);
     appearance.update({
@@ -645,7 +645,7 @@ describe("multi-chat performance", () => {
     });
     expect(document.querySelectorAll(".cp-scroll-rail")).toHaveLength(4);
     expect(
-      document.head.querySelector("style[data-picasso-owned]")?.firstChild,
+      document.head.querySelector("style[data-swatch-owned]")?.firstChild,
     ).toBe(css);
   });
   it("coalesces scroll events to one layout read per frame and cancels on disposal", () => {
@@ -682,7 +682,7 @@ describe("decoration updates", () => {
       .parentElement!.querySelector<HTMLButtonElement>(".cp-stack-toggle")!
       .click();
     const rail = document.querySelector(".cp-scroll-rail");
-    const css = document.head.querySelector("style[data-picasso-owned]")!;
+    const css = document.head.querySelector("style[data-swatch-owned]")!;
     const before = css.textContent;
     appearance.update({ ...prefs, fontSize: 20 });
     expect(paragraph.classList.contains("cp-stack-open")).toBe(true);
@@ -705,7 +705,7 @@ describe("decoration updates", () => {
         paragraph.append(document.createTextNode("caption"));
       await settleChanges();
       expect(paragraph.classList.contains("cp-stack")).toBe(false);
-      expect(paragraph.hasAttribute("data-picasso-stack-more")).toBe(false);
+      expect(paragraph.hasAttribute("data-swatch-stack-more")).toBe(false);
       expect(
         paragraph.parentElement!.querySelector(".cp-stack-toggle"),
       ).toBeNull();
@@ -724,7 +724,7 @@ describe("decoration updates", () => {
     paragraph.append(img);
     await settleChanges();
     expect(paragraph.classList.contains("cp-stack-open")).toBe(true);
-    expect(paragraph.getAttribute("data-picasso-stack-more")).toBe("2");
+    expect(paragraph.getAttribute("data-swatch-stack-more")).toBe("2");
     expect(paragraph.parentElement!.querySelector(".cp-stack-toggle")).toBe(
       toggle,
     );

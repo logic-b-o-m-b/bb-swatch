@@ -1,6 +1,6 @@
 export const themeVariants = {
   "devstack-light": {
-    name: "Picasso Light",
+    name: "Swatch Light",
     mode: "Light",
     accent: "#c806bf",
     backgroundColor: "#f6f5fb",
@@ -63,7 +63,7 @@ export const themeVariants = {
     fileLinkColor: "#2f4fc0",
   },
   "devstack-dark": {
-    name: "Picasso Dark",
+    name: "Swatch Dark",
     mode: "Dark",
     accent: "#f788f3",
     backgroundColor: "#06060e",

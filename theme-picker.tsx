@@ -4,7 +4,7 @@ import {
   useRpc,
   useSdk,
 } from "@get-bb/plugin-sdk/app";
-import { picassoCodeThemeId } from "./code-themes";
+import { swatchCodeThemeId } from "./code-themes";
 import type { rpcContract } from "./server";
 import { themeVariants, type ThemeVariant } from "./theme-variants";
 import { syncBbMode } from "./sync-bb-mode";
@@ -39,7 +39,7 @@ export function ThemePicker({
   const [activeId, setActiveId] = useState<string>();
   const [pending, setPending] = useState<ThemeVariant>();
   const [changeError, setChangeError] = useState("");
-  const isActive = activeId === picassoCodeThemeId;
+  const isActive = activeId === swatchCodeThemeId;
 
   useEffect(() => {
     let request: AbortController | undefined;
@@ -88,11 +88,11 @@ export function ThemePicker({
       syncBbMode(themeVariants[next].mode === "Dark" ? "dark" : "light");
       if (!isActive) {
         await rpc.call("ensureTheme");
-        const theme = await sdk.theme.set(picassoCodeThemeId);
+        const theme = await sdk.theme.set(swatchCodeThemeId);
         setActiveId(theme.themeId);
       }
     } catch {
-      setChangeError("Could not activate Picasso. Select a variant to retry.");
+      setChangeError("Could not activate Swatch. Select a variant to retry.");
     } finally {
       setPending(undefined);
     }
@@ -104,7 +104,7 @@ export function ThemePicker({
         <div className="cp-error" role="alert">
           {loaded
             ? "Could not save the theme settings."
-            : "Could not load Picasso theme settings."}
+            : "Could not load Swatch theme settings."}
           <button
             type="button"
             onClick={loaded && !isActive ? () => void select(variant) : onRetry}
@@ -122,8 +122,8 @@ export function ThemePicker({
         {!loaded
           ? "Loading saved variant…"
           : isActive
-            ? "Picasso is active in BB."
-            : "Select a variant to activate Picasso in BB."}
+            ? "Swatch is active in BB."
+            : "Select a variant to activate Swatch in BB."}
       </p>
       <p className="cp-muted">
         Pick one palette for light mode and one for dark mode. BB’s light and

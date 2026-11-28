@@ -1,14 +1,14 @@
 {
-  "name": "bb-plugin-picasso",
-  "version": "0.5.2",
+  "name": "bb-plugin-swatch",
+  "version": "0.6.0",
   "type": "module",
   "engines": {
     "bb": ">=0.50.1",
     "bbPluginSdk": ">=0.6.157"
   },
   "bb": {
-    "name": "Picasso",
-    "description": "Tune BB chat with live previews, custom colors, typography, tool text styles, rich text and persistent scrollbars.",
+    "name": "Swatch",
+    "description": "Color your BB. Live previews for themes, custom colors, typography, tool text styles, rich text and persistent scrollbars.",
     "branding": {
       "icon": "./assets/color-swatch.svg",
       "experimental_icons": {

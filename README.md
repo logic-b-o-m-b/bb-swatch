@@ -1,10 +1,12 @@
-# Picasso for BB
+# Swatch for BB
+
+**Color your BB.**
 
 Tune chat from a live preview dashboard, with persistent preferences shared across BB windows.
 
 ## Open it
 
-The plugin is installed locally. Choose **Picasso** in BB’s navigation rail (or More), then choose a page:
+The plugin is installed locally. Choose **Swatch** in BB’s navigation rail (or More), then choose a page:
 
 - **Themes** — Chat gradients switch above the palette list; optional custom background, panel, text, accent and file link colors initialized from the active theme (accent and file link are remembered per variant); a compact contrast line under the theme list (text, accent, file link), always visible.
 - **Code Themes** — independent light and dark syntax themes for native diffs, file previews and chat code blocks. Both groups include **BB Default**. The diff and chat previews use the current BB mode.
@@ -15,15 +17,15 @@ The plugin is installed locally. Choose **Picasso** in BB’s navigation rail (o
 - **Rich text** — quote, table, code block, inline code, heading, list, callout and separator variants; table corner radius (0–24px). Choose BB’s Mermaid renderer or Pele, with source and full-screen controls and fallback to BB for unsupported input.
 - **Scrollbar** — an always-visible, draggable scrollbar for chat and file previews, plus separate active and inactive thumb opacity from 0–100%. Hovering over the scrollbar, focusing it with the keyboard or dragging it uses the active value (100% by default). Supports track clicks, wheel, arrows, Page Up/Down and Home/End. Only appears when the conversation overflows.
 
-Choose **picasso** in BB Settings → Appearance to use the saved Picasso palettes. **Picasso → Themes** shows all 14 variants adapted from the CodeFactory dashboard, split into Light and Dark. Pick one palette for each mode — they can come from different families, such as Catppuccin Latte with Tokyo Night. BB’s own light/dark switch chooses between them; selecting a palette also switches BB to its mode once so you can see it. **Surfaces & lines** chooses whether sidebar, menus, cards, code blocks and borders keep each palette’s own colors (Picasso palette, the default) or are derived by BB from text and background. Picasso writes both palettes into a standard BB theme file (`~/.bb/theme/picasso/theme.css`) with `:root, .light` and `.dark` blocks, so BB Settings and Theme Preview see the real values. The file is regenerated on every palette change and plugin start; do not edit it by hand. The most recently selected palette is the one **Use custom colors** and the accent editor change (its name is shown in the Custom colors heading). An edited accent is remembered for that variant automatically; **Reset to theme default** (shown only when the accent differs) restores its palette accent. Chat gradients uses the original CodeFactory colors and strengths across the transcript and composer. Turn it off in Themes for a plain chat background. Palette settings are available when Picasso is active.
+Choose **swatch** in BB Settings → Appearance to use the saved Swatch palettes. **Swatch → Themes** shows all 14 variants adapted from the CodeFactory dashboard, split into Light and Dark. Pick one palette for each mode — they can come from different families, such as Catppuccin Latte with Tokyo Night. BB’s own light/dark switch chooses between them; selecting a palette also switches BB to its mode once so you can see it. **Surfaces & lines** chooses whether sidebar, menus, cards, code blocks and borders keep each palette’s own colors (Swatch palette, the default) or are derived by BB from text and background. Swatch writes both palettes into a standard BB theme file (`~/.bb/theme/swatch/theme.css`) with `:root, .light` and `.dark` blocks, so BB Settings and Theme Preview see the real values. The file is regenerated on every palette change and plugin start; do not edit it by hand. The most recently selected palette is the one **Use custom colors** and the accent editor change (its name is shown in the Custom colors heading). An edited accent is remembered for that variant automatically; **Reset to theme default** (shown only when the accent differs) restores its palette accent. Chat gradients uses the original CodeFactory colors and strengths across the transcript and composer. Turn it off in Themes for a plain chat background. Palette settings are available when Swatch is active.
 
 The preview includes long prompts, real image dimensions, native BB-style tool headers, a native diff with a long line, file links and rounded tables. Focusing a control brings the corresponding example into view.
 
-Changes save automatically. The command palette entry **Picasso: toggle chat styling** turns the chat appearance layer off and on; themes and code themes stay active. **Restore defaults** resets chat styling and keeps Picasso’s theme settings, BB’s active theme and completed-turn grouping.
+Changes save automatically. The command palette entry **Swatch: toggle chat styling** turns the chat appearance layer off and on; themes and code themes stay active. **Restore defaults** resets chat styling and keeps Swatch’s theme settings, BB’s active theme and completed-turn grouping.
 
-Code Themes uses BB’s native custom-theme support. Picasso saves the selected pair alongside its palette CSS in the generated `picasso` theme. Selecting a Picasso variant again reuses that pair. Chat code blocks use the selected palette with BB’s Markdown highlighter.
+Code Themes uses BB’s native custom-theme support. Swatch saves the selected pair alongside its palette CSS in the generated `swatch` theme. Selecting a Swatch variant again reuses that pair. Chat code blocks use the selected palette with BB’s Markdown highlighter.
 
-The plugin ID and CLI command are both `picasso`.
+The plugin ID and CLI command are both `swatch`.
 
 ## Install and develop
 
@@ -41,10 +43,10 @@ bb plugin dev
 For a managed workspace install, BB preserves a copy of the source if it later removes that workspace; the install command reports the destination.
 
 ```sh
-bb picasso show
-bb picasso reset
-bb picasso import '<preferences JSON>'
-bb plugin disable picasso
+bb swatch show
+bb swatch reset
+bb swatch import '<preferences JSON>'
+bb plugin disable swatch
 ```
 
 The command palette includes styling and scrollbar toggles, density cycling, and previous/next prompt navigation. Default prompt shortcuts are Command/Ctrl + Alt + Up/Down; change bindings in Settings → Keyboard. Prompt navigation operates on currently realized messages in BB’s windowed timeline.
@@ -66,7 +68,7 @@ The layout and options follow the reference dashboard, using BB’s native capab
 | Prompt navigation and palette toggles | Plugin commands and configurable shortcuts |
 | Scrollbar controls | Persistent rail with active and inactive opacity, including when macOS hides native scrollbars |
 
-Paseo-specific timeline transformers, its appended changed-file/failed-command recap records, icon fonts, Chinese dashboard translation and its managed Chrome download service are not copied. BB owns its timeline, summaries and browser. Assistant replies stream normally; Picasso does not inspect React internals or delay their display. Image stacks currently cover adjacent images inside the same Markdown paragraph, not separate paragraphs.
+Paseo-specific timeline transformers, its appended changed-file/failed-command recap records, icon fonts, Chinese dashboard translation and its managed Chrome download service are not copied. BB owns its timeline, summaries and browser. Assistant replies stream normally; Swatch does not inspect React internals or delay their display. Image stacks currently cover adjacent images inside the same Markdown paragraph, not separate paragraphs.
 
 ## Implementation and lifecycle
 

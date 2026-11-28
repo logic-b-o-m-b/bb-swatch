@@ -46,7 +46,7 @@ export default function plugin(bb: BbPluginApi) {
     if (stored.sidebarLoader === "orb" || stored.sidebarLoader === "sparkle")
       stored.sidebarLoader = "bb";
     // Before 0.3 one variant chose both the palette and BB's mode. Keep it as
-    // the palette for its own mode; the other mode starts from Picasso's.
+    // the palette for its own mode; the other mode starts from Swatch's.
     const legacy = preferencesSchema.shape.themeVariant.safeParse(
       stored.themeVariant,
     ).data;
@@ -125,7 +125,7 @@ export default function plugin(bb: BbPluginApi) {
       )
         await saveCodeTheme(undefined, next).catch((error: unknown) =>
           bb.log.error(
-            `Could not write the Picasso BB theme: ${String(error)}`,
+            `Could not write the Swatch BB theme: ${String(error)}`,
           ),
         );
       bb.realtime.publish("changed", {});
@@ -193,23 +193,23 @@ export default function plugin(bb: BbPluginApi) {
     reset: () => write({}, true),
   });
   bb.cli.register({
-    name: "picasso",
+    name: "swatch",
     summary: "Inspect or reset chat appearance",
     commands: [
       {
         name: "show",
         summary: "Show saved preferences",
-        usage: "bb picasso show",
+        usage: "bb swatch show",
       },
       {
         name: "reset",
         summary: "Restore plugin defaults",
-        usage: "bb picasso reset",
+        usage: "bb swatch reset",
       },
       {
         name: "import",
         summary: "Apply saved preferences from JSON (e.g. output of show)",
-        usage: "bb picasso import '<preferences JSON>'",
+        usage: "bb swatch import '<preferences JSON>'",
       },
     ],
     async run(argv) {
@@ -237,7 +237,7 @@ export default function plugin(bb: BbPluginApi) {
       return {
         exitCode: 0,
         stdout:
-          "bb picasso show | reset | import <json>\nOpen Picasso in the sidebar for the live appearance dashboard.",
+          "bb swatch show | reset | import <json>\nOpen Swatch in the sidebar for the live appearance dashboard.",
       };
     },
   });

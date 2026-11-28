@@ -15,14 +15,14 @@ import { buildThemeCss } from "../theme-css";
 import {
   codeThemeChange,
   codeThemes,
-  picassoCodeThemeId,
+  swatchCodeThemeId,
 } from "../code-themes";
 import { defaults } from "../preferences";
 import { chatCss } from "../styles";
 
 it("writes both native code theme modes independently and restores BB Default", async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), "picasso-code-theme-test-"));
-  const themeDir = join(dataDir, "theme", picassoCodeThemeId);
+  const dataDir = await mkdtemp(join(tmpdir(), "swatch-code-theme-test-"));
+  const themeDir = join(dataDir, "theme", swatchCodeThemeId);
   const readTheme = async () =>
     JSON.parse(await readFile(join(themeDir, "theme.json"), "utf8")).codeTheme;
   try {
@@ -46,7 +46,7 @@ it("writes both native code theme modes independently and restores BB Default", 
     expect(await readFile(join(themeDir, "theme.css"), "utf8")).toBe(
       buildThemeCss(
         await readFile(
-          new URL("../themes/picasso.css", import.meta.url),
+          new URL("../themes/swatch.css", import.meta.url),
           "utf8",
         ),
         defaults,
@@ -57,67 +57,9 @@ it("writes both native code theme modes independently and restores BB Default", 
   }
 });
 
-it("migrates the saved code pair to the single Picasso theme", async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), "picasso-rename-"));
-  try {
-    const oldDir = join(dataDir, "theme", "picasso-code-theme");
-    const newDir = join(dataDir, "theme", "picasso");
-    await mkdir(oldDir, { recursive: true });
-    const codeTheme = { dark: "catppuccin-mocha", light: "xcode-light.json" };
-    await writeFile(join(oldDir, "theme.json"), JSON.stringify({ codeTheme }));
-
-    await writeCodeTheme(dataDir);
-    expect(
-      JSON.parse(await readFile(join(newDir, "theme.json"), "utf8")),
-    ).toEqual({ codeTheme });
-    expect(
-      JSON.parse(await readFile(join(newDir, "xcode-light.json"), "utf8"))
-        .displayName,
-    ).toBe("Xcode Light");
-
-    await writeCodeTheme(dataDir, { dark: "monokai" });
-    await writeCodeTheme(dataDir);
-    expect(
-      JSON.parse(await readFile(join(newDir, "theme.json"), "utf8")).codeTheme,
-    ).toEqual({
-      dark: "monokai",
-      light: "xcode-light.json",
-    });
-  } finally {
-    await rm(dataDir, { recursive: true, force: true });
-  }
-});
-
-it("migrates the uppercase theme directory without losing its saved code pair", async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), "picasso-lowercase-"));
-  try {
-    const themeRoot = join(dataDir, "theme");
-    const legacy = join(themeRoot, "Picasso");
-    await mkdir(legacy, { recursive: true });
-    const codeTheme = { dark: "nightfall.json", light: "xcode-light.json" };
-    await writeFile(join(legacy, "theme.json"), JSON.stringify({ codeTheme }));
-    await writeFile(join(legacy, "keep.txt"), "existing theme file");
-    await writeCodeTheme(dataDir);
-    expect(await readdir(themeRoot)).toEqual(["picasso"]);
-    const current = join(themeRoot, "picasso");
-    expect(
-      JSON.parse(await readFile(join(current, "theme.json"), "utf8")),
-    ).toEqual({ codeTheme });
-    expect(await readFile(join(current, "keep.txt"), "utf8")).toBe(
-      "existing theme file",
-    );
-    await writeCodeTheme(dataDir);
-    expect(
-      JSON.parse(await readFile(join(current, "theme.json"), "utf8")),
-    ).toEqual({ codeTheme });
-  } finally {
-    await rm(dataDir, { recursive: true, force: true });
-  }
-});
-
 it("installs the selected custom palettes beside the native manifest", async () => {
-  const dataDir = await mkdtemp(join(tmpdir(), "picasso-custom-palettes-"));
-  const themeDir = join(dataDir, "theme", picassoCodeThemeId);
+  const dataDir = await mkdtemp(join(tmpdir(), "swatch-custom-palettes-"));
+  const themeDir = join(dataDir, "theme", swatchCodeThemeId);
   const readJson = async (name: string) =>
     JSON.parse(await readFile(join(themeDir, name), "utf8"));
   try {

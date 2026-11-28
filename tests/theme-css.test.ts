@@ -13,7 +13,7 @@ import {
 import { buildThemeCss } from "../theme-css";
 
 const source = await readFile(
-  new URL("../themes/picasso.css", import.meta.url),
+  new URL("../themes/swatch.css", import.meta.url),
   "utf8",
 );
 const build = (patch: PreferencesPatch = {}) =>
@@ -38,13 +38,13 @@ describe("generated BB theme", () => {
     expect(css).toMatch(/^:root, \.light \{$/m);
     expect(css).toMatch(/^\.dark \{$/m);
     // No runtime hooks or attribute-selected palettes remain.
-    expect(css).not.toContain("data-picasso-variant");
+    expect(css).not.toContain("data-swatch-variant");
     expect(css).not.toMatch(
-      /var\(--picasso-(canvas|ink|surface-recessed|primary)/,
+      /var\(--swatch-(canvas|ink|surface-recessed|primary)/,
     );
     expect(css).not.toContain("color-scheme");
     // Chat gradients stay an element-scoped rule.
-    expect(css).toContain(":root[data-picasso-gradients]");
+    expect(css).toContain(":root[data-swatch-gradients]");
 
     const light = tokens(css, ":root, .light");
     const dark = tokens(css, ".dark");
@@ -195,7 +195,7 @@ describe("hierarchy", () => {
       );
       for (const name of ramp)
         expect(t[name], `${block} ${name}`).toBeUndefined();
-      // Anchors, accent, text tiers and status stay Picasso's.
+      // Anchors, accent, text tiers and status stay Swatch's.
       expect(t).toHaveProperty("--canvas");
       expect(t).toHaveProperty("--ink");
       expect(t).toHaveProperty("--primary");
@@ -322,7 +322,7 @@ describe("gradient intensity", () => {
     const glow = (
       patch: PreferencesPatch,
       block: ":root, .light" | ".dark" = ".dark",
-    ) => tokens(build(patch), block)["--picasso-glow-primary"];
+    ) => tokens(build(patch), block)["--swatch-glow-primary"];
     expect(glow({})).toBe("rgba(0, 187, 255, 0.11)");
     expect(glow({ themeGradientIntensity: { "devstack-dark": 1 } })).toBe(
       "rgba(0, 187, 255, 0.129)",
@@ -401,12 +401,12 @@ describe("file colors", () => {
 
 describe("server theme file", () => {
   it("rewrites the BB theme when a palette changes and keeps the code pair", async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), "picasso-theme-"));
+    const dataDir = await mkdtemp(join(tmpdir(), "swatch-theme-"));
     const { bb, harness } = createFakePluginHost({
-      pluginId: "picasso",
+      pluginId: "swatch",
       dataDir,
     });
-    const themeFile = join(dataDir, "theme", "picasso", "theme.css");
+    const themeFile = join(dataDir, "theme", "swatch", "theme.css");
     try {
       plugin(bb);
       await harness.behavior.callRpc("setCodeTheme", { dark: "dracula" });
@@ -415,7 +415,7 @@ describe("server theme file", () => {
       expect(tokens(css, ".dark")["--canvas"]).toBe("#10141c");
       expect(tokens(css, ":root, .light")["--canvas"]).toBe("#f6f5fb");
       const manifest = JSON.parse(
-        await readFile(join(dataDir, "theme", "picasso", "theme.json"), "utf8"),
+        await readFile(join(dataDir, "theme", "swatch", "theme.json"), "utf8"),
       );
       expect(manifest.codeTheme.dark).toBe("dracula");
 
@@ -435,7 +435,7 @@ describe("server theme file", () => {
   });
 
   it("keeps theme-level settings and palettes on Restore defaults", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       plugin(bb);
       await harness.behavior.callRpc("update", {
@@ -460,7 +460,7 @@ describe("server theme file", () => {
   });
 
   it("migrates a single saved variant to the palette for its mode", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       await bb.storage.kv.set("preferences", { themeVariant: "ayu-dark" });
       plugin(bb);

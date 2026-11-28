@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-export const picassoCodeThemeId = "picasso";
-export const legacyPicassoThemeId = "Picasso";
+export const swatchCodeThemeId = "swatch";
 
 const darkThemes = {
   "pierre-dark": "BB Default",

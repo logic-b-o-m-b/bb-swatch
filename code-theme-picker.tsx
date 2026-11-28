@@ -6,7 +6,7 @@ import {
 } from "@get-bb/plugin-sdk/app";
 import type { z } from "zod";
 import type { rpcContract } from "./server";
-import { codeThemes, codeThemeChange, picassoCodeThemeId } from "./code-themes";
+import { codeThemes, codeThemeChange, swatchCodeThemeId } from "./code-themes";
 
 export function CodeThemePicker() {
   const sdk = useSdk();
@@ -15,7 +15,7 @@ export function CodeThemePicker() {
     useState<Awaited<ReturnType<typeof sdk.theme.get>>>();
   const [pending, setPending] = useState<string>();
   const [error, setError] = useState("");
-  const active = appearance?.themeId === picassoCodeThemeId;
+  const active = appearance?.themeId === swatchCodeThemeId;
   const selected = appearance?.resolvedCodeTheme;
 
   useEffect(() => {
@@ -52,10 +52,10 @@ export function CodeThemePicker() {
     try {
       await rpc.call("setCodeTheme", selection);
       const current = await sdk.theme.get();
-      if (current.themeId === picassoCodeThemeId) {
+      if (current.themeId === swatchCodeThemeId) {
         setAppearance(
           await sdk.theme.set({
-            themeId: picassoCodeThemeId,
+            themeId: swatchCodeThemeId,
             faviconColor: current.faviconColor,
           }),
         );
@@ -123,7 +123,7 @@ export function CodeThemePicker() {
       </fieldset>
       {appearance && !active && (
         <p className="cp-muted" role="status">
-          Select Picasso in Themes to edit its code colors.
+          Select Swatch in Themes to edit its code colors.
         </p>
       )}
       {error && (

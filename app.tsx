@@ -48,7 +48,7 @@ import {
   themeVariants,
   type ThemeVariant,
 } from "./theme-variants";
-import { picassoCodeThemeId, legacyPicassoThemeId } from "./code-themes";
+import { swatchCodeThemeId } from "./code-themes";
 import "./app.css";
 
 type State = {
@@ -101,7 +101,7 @@ function AppearanceService() {
   const rpc = useRpc<typeof rpcContract>();
   const [active, setActive] = useState(false);
   // BB keeps the theme CSS it read when the theme was set. The server rewrites
-  // Picasso's theme file on palette changes, so set the theme again once the
+  // Swatch's theme file on palette changes, so set the theme again once the
   // update has landed. The first pass also picks up a file regenerated at start.
   const paletteKey = loaded
     ? JSON.stringify(themeFileKeys.map((key) => prefs[key]))
@@ -117,17 +117,7 @@ function AppearanceService() {
       try {
         const appearance = await sdk.theme.get({ signal });
         if (signal.aborted) return;
-        // Preserve an active installation when its theme id becomes lowercase.
-        if (appearance.themeId === legacyPicassoThemeId) {
-          await rpc.call("ensureTheme");
-          if (signal.aborted) return;
-          await sdk.theme.set(picassoCodeThemeId);
-        }
-        if (!signal.aborted)
-          setActive(
-            appearance.themeId === picassoCodeThemeId ||
-              appearance.themeId === legacyPicassoThemeId,
-          );
+        setActive(appearance.themeId === swatchCodeThemeId);
       } catch {
         if (!signal.aborted) setActive(false);
       }
@@ -148,7 +138,7 @@ function AppearanceService() {
       request?.abort();
       unsubscribe();
     };
-  }, [sdk, rpc]);
+  }, [sdk]);
 
   useEffect(() => {
     if (!active || !paletteKey || pending > 0) return;
@@ -156,7 +146,7 @@ function AppearanceService() {
     // Color inputs report every step of a drag; apply the last one.
     const timer = setTimeout(() => {
       appliedPalette.current = paletteKey;
-      sdk.theme.set(picassoCodeThemeId).catch(() => {
+      sdk.theme.set(swatchCodeThemeId).catch(() => {
         appliedPalette.current = undefined;
       });
     }, 150);
@@ -1040,10 +1030,10 @@ function SurfacesAndLines() {
       <Choice
         name="surfaceDepth"
         title="Surfaces"
-        description="Sidebar, menus, cards, code blocks and hover states. Picasso palette uses each palette’s own colors; BB derived mixes them from text and background."
+        description="Sidebar, menus, cards, code blocks and hover states. Swatch palette uses each palette’s own colors; BB derived mixes them from text and background."
         options={["flat", "subtle", "strong"]}
         optionLabels={{
-          flat: "Picasso palette",
+          flat: "Swatch palette",
           subtle: "BB derived",
           strong: "BB derived – strong",
         }}
@@ -1054,7 +1044,7 @@ function SurfacesAndLines() {
         description="Borders, separators and input outlines."
         options={["flat", "soft", "normal", "strong"]}
         optionLabels={{
-          flat: "Picasso palette",
+          flat: "Swatch palette",
           soft: "BB soft",
           normal: "BB derived",
           strong: "BB strong",
@@ -1388,16 +1378,16 @@ function Dashboard() {
   return (
     <div
       className="cp-dashboard"
-      data-bb-plugin="picasso"
-      data-bb-plugin-root="picasso"
+      data-bb-plugin="swatch"
+      data-bb-plugin-root="swatch"
     >
       <div className="cp-layout">
-        <nav className="cp-nav" aria-label="Picasso settings">
+        <nav className="cp-nav" aria-label="Swatch settings">
           <div className="cp-mark">
-            <Icon name="picasso/color-swatch" className="cp-brand-icon" />
+            <Icon name="swatch/color-swatch" className="cp-brand-icon" />
             <div className="cp-mark-text">
-              <strong className="cp-brand-name">Picasso</strong>
-              <span>When I haven't any blue I use red.</span>
+              <strong className="cp-brand-name">Swatch</strong>
+              <span>Color your BB.</span>
             </div>
           </div>
           {pages.map(([item, icon]) => (
@@ -1881,8 +1871,8 @@ export default definePluginApp((app) => {
       // BB's Settings page nests several reading-width containers. The live
       // two-column dashboard needs the full pane; leave every other page alone.
       const style = document.createElement("style");
-      style.setAttribute("data-picasso-owned", "");
-      style.textContent = `div[class*="max-w-"]:has(.cp-dashboard[data-bb-plugin="picasso"]) { max-width: none !important; }`;
+      style.setAttribute("data-swatch-owned", "");
+      style.textContent = `div[class*="max-w-"]:has(.cp-dashboard[data-bb-plugin="swatch"]) { max-width: none !important; }`;
       document.head.append(style);
       return () => style.remove();
     },
@@ -1895,15 +1885,15 @@ export default definePluginApp((app) => {
       // runtime state; the gradient rules in the theme key off this attribute.
       const apply = () => {
         const showGradients = state.loaded && state.prefs.themeGradients;
-        if (root.hasAttribute("data-picasso-gradients") !== showGradients) {
-          root.toggleAttribute("data-picasso-gradients", showGradients);
+        if (root.hasAttribute("data-swatch-gradients") !== showGradients) {
+          root.toggleAttribute("data-swatch-gradients", showGradients);
         }
       };
       apply();
       listeners.add(apply);
       return () => {
         listeners.delete(apply);
-        root.removeAttribute("data-picasso-gradients");
+        root.removeAttribute("data-swatch-gradients");
       };
     },
   });
@@ -1935,47 +1925,47 @@ export default definePluginApp((app) => {
   });
   app.slots.navPanel({
     id: "dashboard",
-    title: "Picasso",
-    icon: "picasso/color-swatch",
+    title: "Swatch",
+    icon: "swatch/color-swatch",
     path: "dashboard",
     component: Dashboard,
   });
   app.slots.settingsSection({
     id: "dashboard",
-    title: "Picasso",
+    title: "Swatch",
     component: Dashboard,
   });
   app.commands.register({
     id: "toggle",
-    title: "Picasso: toggle chat styling",
+    title: "Swatch: toggle chat styling",
     run: async () => {
       await save({ enabled: !state.prefs.enabled });
     },
   });
   app.commands.register({
     id: "scrollbar",
-    title: "Picasso: toggle always-visible chat scrollbar",
+    title: "Swatch: toggle always-visible chat scrollbar",
     run: async () => {
       await save({ alwaysScrollbar: !state.prefs.alwaysScrollbar });
     },
   });
   app.commands.register({
     id: "previous-prompt",
-    title: "Picasso: previous prompt",
+    title: "Swatch: previous prompt",
     defaultShortcut: { key: "ArrowUp", mod: true, alt: true },
     isAvailable: (context) => Boolean(context.threadId),
     run: (context) => jumpPrompt(-1, context.threadId),
   });
   app.commands.register({
     id: "next-prompt",
-    title: "Picasso: next prompt",
+    title: "Swatch: next prompt",
     defaultShortcut: { key: "ArrowDown", mod: true, alt: true },
     isAvailable: (context) => Boolean(context.threadId),
     run: (context) => jumpPrompt(1, context.threadId),
   });
   app.commands.register({
     id: "density",
-    title: "Picasso: cycle message density",
+    title: "Swatch: cycle message density",
     run: async () => {
       await save({
         density:

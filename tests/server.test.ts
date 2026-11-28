@@ -5,7 +5,7 @@ import plugin from "../server";
 import { defaults } from "../preferences";
 describe("preferences", () => {
   it("retires the step accent without losing other saved settings", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       await bb.storage.kv.set("preferences", {
         stepAccent: "custom",
@@ -25,7 +25,7 @@ describe("preferences", () => {
   it.each(["orb", "sparkle"])(
     "migrates retired sidebar %s without losing preferences",
     async (sidebarLoader) => {
-      const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+      const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
       try {
         await bb.storage.kv.set("preferences", {
           sidebarLoader,
@@ -54,7 +54,7 @@ describe("preferences", () => {
   it.each(["orb", "sparkle"])(
     "migrates retired chat %s and preserves the sidebar choice",
     async (loader) => {
-      const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+      const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
       try {
         await bb.storage.kv.set("preferences", {
           loader,
@@ -74,7 +74,7 @@ describe("preferences", () => {
   );
 
   it("uses the saved loader for existing sidebars and allows an independent choice", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       await bb.storage.kv.set("preferences", { loader: "matrix" });
       plugin(bb);
@@ -98,7 +98,7 @@ describe("preferences", () => {
   });
 
   it("resets the file link color to the theme variant default", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       await bb.storage.kv.set("preferences", {
         themeVariant: "nord-light",
@@ -119,7 +119,7 @@ describe("preferences", () => {
   });
 
   it("validates boundaries, merges concurrent edits, and persists through reload", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       await bb.storage.kv.set("preferences", {
         window: "floating",
@@ -191,7 +191,7 @@ describe("preferences", () => {
     }
   });
   it("ignores retired backgrounds and saves or resets accents independently per variant", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       await bb.storage.kv.set("preferences", {
         themeVariant: "tokyo-day",
@@ -243,7 +243,7 @@ describe("preferences", () => {
   });
 
   it("renders bounded diagrams and falls back for invalid input", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     try {
       plugin(bb);
       const diagram = (await harness.behavior.callRpc("diagram", {
@@ -265,7 +265,7 @@ describe("preferences", () => {
 
 describe("theme file writes", () => {
   it("skips unchanged values but writes changed palettes and explicit resets", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     const write = vi.spyOn(themeFiles, "writeCodeTheme");
     try {
       plugin(bb);
@@ -289,7 +289,7 @@ describe("theme file writes", () => {
     }
   });
   it("retries a failed file write even when preferences have not changed", async () => {
-    const { bb, harness } = createFakePluginHost({ pluginId: "picasso" });
+    const { bb, harness } = createFakePluginHost({ pluginId: "swatch" });
     const write = vi.spyOn(themeFiles, "writeCodeTheme");
     try {
       plugin(bb);

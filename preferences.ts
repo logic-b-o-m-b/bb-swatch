@@ -114,7 +114,7 @@ export const preferencesSchema = z
     alwaysScrollbar: z.boolean().default(false),
     inactiveScrollbarOpacity: z.number().min(0).max(1).default(0.35),
     activeScrollbarOpacity: z.number().min(0).max(1).default(1),
-    // Theme hierarchy. "flat" (default) writes the classic Picasso palette
+    // Theme hierarchy. "flat" (default) writes the classic Swatch palette
     // values; "subtle"/"normal" leave BB's own ramp in charge.
     surfaceDepth: z.enum(["flat", "subtle", "strong"]).default("flat"),
     lineStrength: z.enum(["flat", "soft", "normal", "strong"]).default("flat"),

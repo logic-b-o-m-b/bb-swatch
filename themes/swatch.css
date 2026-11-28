@@ -1,17 +1,17 @@
-/* Palettes adapted from the CodeFactory dashboard. Picasso stores the variant on the document root. */
+/* Palettes adapted from the CodeFactory dashboard. Swatch stores the variant on the document root. */
 
 :root {
-  --picasso-glow-primary: rgba(0, 187, 255, 0.11);
-  --picasso-glow-secondary: rgba(255, 68, 204, 0.08);
-  --primary: var(--picasso-primary, #f788f3);
+  --swatch-glow-primary: rgba(0, 187, 255, 0.11);
+  --swatch-glow-secondary: rgba(255, 68, 204, 0.08);
+  --primary: var(--swatch-primary, #f788f3);
   color-scheme: dark;
-  --canvas: var(--picasso-canvas, #06060e);
-  --ink: var(--picasso-ink, #c3c3c8);
+  --canvas: var(--swatch-canvas, #06060e);
+  --ink: var(--swatch-ink, #c3c3c8);
   --card: #0f0f1b;
   --popover: #0f0f1b;
   --surface-raised: var(--popover);
   --surface-raised-solid: var(--popover);
-  --surface-recessed: var(--picasso-surface-recessed, #111122);
+  --surface-recessed: var(--swatch-surface-recessed, #111122);
   --surface-recessed-solid: var(--surface-recessed);
   --surface-recessed-soft-solid: var(--surface-recessed);
   --muted: var(--surface-recessed);
@@ -29,7 +29,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #000000);
+  --primary-foreground: var(--swatch-primary-foreground, #000000);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -49,9 +49,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="devstack-light"] {
-  --picasso-glow-primary: rgba(0, 100, 190, 0.25);
-  --picasso-glow-secondary: rgba(180, 20, 130, 0.18);
+:root[data-swatch-variant="devstack-light"] {
+  --swatch-glow-primary: rgba(0, 100, 190, 0.25);
+  --swatch-glow-secondary: rgba(180, 20, 130, 0.18);
   color-scheme: light;
   --card: #ffffff;
   --popover: #ffffff;
@@ -74,7 +74,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -94,9 +94,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="catppuccin-latte"] {
-  --picasso-glow-primary: rgba(30, 102, 245, 0.18);
-  --picasso-glow-secondary: rgba(234, 118, 203, 0.14);
+:root[data-swatch-variant="catppuccin-latte"] {
+  --swatch-glow-primary: rgba(30, 102, 245, 0.18);
+  --swatch-glow-secondary: rgba(234, 118, 203, 0.14);
   color-scheme: light;
   --card: #f8f9fb;
   --popover: #e6e9ef;
@@ -119,7 +119,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -139,9 +139,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="ayu-light"] {
-  --picasso-glow-primary: rgba(34, 164, 230, 0.18);
-  --picasso-glow-secondary: rgba(250, 133, 50, 0.16);
+:root[data-swatch-variant="ayu-light"] {
+  --swatch-glow-primary: rgba(34, 164, 230, 0.18);
+  --swatch-glow-secondary: rgba(250, 133, 50, 0.16);
   color-scheme: light;
   --card: #ffffff;
   --popover: #fafafa;
@@ -164,7 +164,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -184,9 +184,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="nord-light"] {
-  --picasso-glow-primary: rgba(94, 129, 172, 0.16);
-  --picasso-glow-secondary: rgba(180, 142, 173, 0.12);
+:root[data-swatch-variant="nord-light"] {
+  --swatch-glow-primary: rgba(94, 129, 172, 0.16);
+  --swatch-glow-secondary: rgba(180, 142, 173, 0.12);
   color-scheme: light;
   --card: #ffffff;
   --popover: #e5e9f0;
@@ -209,7 +209,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -229,9 +229,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="bluloco-light"] {
-  --picasso-glow-primary: rgba(0, 153, 225, 0.16);
-  --picasso-glow-secondary: rgba(206, 51, 192, 0.12);
+:root[data-swatch-variant="bluloco-light"] {
+  --swatch-glow-primary: rgba(0, 153, 225, 0.16);
+  --swatch-glow-secondary: rgba(206, 51, 192, 0.12);
   color-scheme: light;
   --card: #ffffff;
   --popover: #ffffff;
@@ -254,7 +254,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -274,9 +274,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="tokyo-day"] {
-  --picasso-glow-primary: rgba(41, 89, 170, 0.14);
-  --picasso-glow-secondary: rgba(90, 62, 142, 0.10);
+:root[data-swatch-variant="tokyo-day"] {
+  --swatch-glow-primary: rgba(41, 89, 170, 0.14);
+  --swatch-glow-secondary: rgba(90, 62, 142, 0.10);
   color-scheme: light;
   --card: #f3f4f8;
   --popover: #f3f4f8;
@@ -299,7 +299,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -319,9 +319,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="linear-light"] {
-  --picasso-glow-primary: rgba(94, 106, 210, 0.15);
-  --picasso-glow-secondary: rgba(139, 92, 246, 0.11);
+:root[data-swatch-variant="linear-light"] {
+  --swatch-glow-primary: rgba(94, 106, 210, 0.15);
+  --swatch-glow-secondary: rgba(139, 92, 246, 0.11);
   color-scheme: light;
   --card: #ffffff;
   --popover: #ffffff;
@@ -344,7 +344,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #ffffff);
+  --primary-foreground: var(--swatch-primary-foreground, #ffffff);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -364,9 +364,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="catppuccin-mocha"] {
-  --picasso-glow-primary: rgba(137, 180, 250, 0.15);
-  --picasso-glow-secondary: rgba(245, 194, 231, 0.10);
+:root[data-swatch-variant="catppuccin-mocha"] {
+  --swatch-glow-primary: rgba(137, 180, 250, 0.15);
+  --swatch-glow-secondary: rgba(245, 194, 231, 0.10);
   color-scheme: dark;
   --card: #1e1e2e;
   --popover: #181825;
@@ -389,7 +389,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #000000);
+  --primary-foreground: var(--swatch-primary-foreground, #000000);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -409,9 +409,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="ayu-dark"] {
-  --picasso-glow-primary: rgba(89, 194, 255, 0.13);
-  --picasso-glow-secondary: rgba(255, 143, 64, 0.10);
+:root[data-swatch-variant="ayu-dark"] {
+  --swatch-glow-primary: rgba(89, 194, 255, 0.13);
+  --swatch-glow-secondary: rgba(255, 143, 64, 0.10);
   color-scheme: dark;
   --card: #141821;
   --popover: #141821;
@@ -434,7 +434,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #0d1017);
+  --primary-foreground: var(--swatch-primary-foreground, #0d1017);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -454,9 +454,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="nord-dark"] {
-  --picasso-glow-primary: rgba(136, 192, 208, 0.14);
-  --picasso-glow-secondary: rgba(180, 142, 173, 0.10);
+:root[data-swatch-variant="nord-dark"] {
+  --swatch-glow-primary: rgba(136, 192, 208, 0.14);
+  --swatch-glow-secondary: rgba(180, 142, 173, 0.10);
   color-scheme: dark;
   --card: #3b4252;
   --popover: #3b4252;
@@ -479,7 +479,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #2e3440);
+  --primary-foreground: var(--swatch-primary-foreground, #2e3440);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -499,9 +499,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="bluloco-dark"] {
-  --picasso-glow-primary: rgba(54, 145, 255, 0.16);
-  --picasso-glow-secondary: rgba(255, 120, 248, 0.10);
+:root[data-swatch-variant="bluloco-dark"] {
+  --swatch-glow-primary: rgba(54, 145, 255, 0.16);
+  --swatch-glow-secondary: rgba(255, 120, 248, 0.10);
   color-scheme: dark;
   --card: #21242D;
   --popover: #21242D;
@@ -524,7 +524,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #000000);
+  --primary-foreground: var(--swatch-primary-foreground, #000000);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -544,9 +544,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="tokyo-night"] {
-  --picasso-glow-primary: rgba(122, 162, 247, 0.14);
-  --picasso-glow-secondary: rgba(187, 154, 247, 0.10);
+:root[data-swatch-variant="tokyo-night"] {
+  --swatch-glow-primary: rgba(122, 162, 247, 0.14);
+  --swatch-glow-secondary: rgba(187, 154, 247, 0.10);
   color-scheme: dark;
   --card: #16161e;
   --popover: #16161e;
@@ -569,7 +569,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #16161e);
+  --primary-foreground: var(--swatch-primary-foreground, #16161e);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -589,9 +589,9 @@
   --diff-removed: var(--destructive-text);
 }
 
-:root[data-picasso-variant="linear-dark"] {
-  --picasso-glow-primary: rgba(94, 106, 210, 0.14);
-  --picasso-glow-secondary: rgba(167, 139, 250, 0.10);
+:root[data-swatch-variant="linear-dark"] {
+  --swatch-glow-primary: rgba(94, 106, 210, 0.14);
+  --swatch-glow-secondary: rgba(167, 139, 250, 0.10);
   color-scheme: dark;
   --card: #101113;
   --popover: #101113;
@@ -614,7 +614,7 @@
   --state-hover: color-mix(in srgb, var(--ink) 8%, var(--canvas));
   --state-active: color-mix(in srgb, var(--ink) 13%, var(--canvas));
   --surface-selected: var(--state-active);
-  --primary-foreground: var(--picasso-primary-foreground, #000000);
+  --primary-foreground: var(--swatch-primary-foreground, #000000);
   --ring: var(--primary);
   --secondary: var(--muted);
   --secondary-foreground: var(--ink);
@@ -636,23 +636,23 @@
 
 /* The sticky footer paints the same gradient with the full pane height. Its
    opaque background keeps the transcript from showing through while scrolling. */
-:root[data-picasso-gradients] :is(
+:root[data-swatch-gradients] :is(
   [data-thread-window] [data-page-scroll-viewport],
   [data-thread-window] [data-scroll-footer] > .bg-background,
   .cp-preview
 ) {
   background-image:
-    radial-gradient(ellipse 75% 55% at -8% -8%, var(--picasso-glow-primary) 0%, transparent 98%),
-    radial-gradient(ellipse 65% 50% at 108% 108%, var(--picasso-glow-secondary) 0%, transparent 98%);
+    radial-gradient(ellipse 75% 55% at -8% -8%, var(--swatch-glow-primary) 0%, transparent 98%),
+    radial-gradient(ellipse 65% 50% at 108% 108%, var(--swatch-glow-secondary) 0%, transparent 98%);
 }
 
-:root[data-picasso-gradients] [data-thread-window] [data-scroll-footer] > .bg-background {
+:root[data-swatch-gradients] [data-thread-window] [data-scroll-footer] > .bg-background {
   background-size: 100% 100cqh;
   background-position: center bottom;
   background-repeat: no-repeat;
 }
 
-/* BB fades to its solid canvas here, interrupting Picasso's continuous backdrop. */
-:root[data-picasso-gradients] [data-thread-window] [data-scroll-footer] > .bg-background > [data-overflow-fade] {
+/* BB fades to its solid canvas here, interrupting Swatch's continuous backdrop. */
+:root[data-swatch-gradients] [data-thread-window] [data-scroll-footer] > .bg-background > [data-overflow-fade] {
   background-image: none;
 }

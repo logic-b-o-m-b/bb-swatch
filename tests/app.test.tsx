@@ -30,7 +30,7 @@ let update: ReturnType<
   typeof vi.fn<(patch: PreferencesPatch) => Promise<Preferences>>
 >;
 const theme = {
-  themeId: "picasso",
+  themeId: "swatch",
   customCss: null,
   faviconColor: "default" as const,
   resolvedCodeTheme: { dark: "", light: "", files: {} },
