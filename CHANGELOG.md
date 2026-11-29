@@ -100,7 +100,6 @@
 
 ## 0.2.0 — 2026-11-19
 
-- Rename the plugin ID and CLI from `chat-polish` to `swatch` (`bb swatch show | reset | import`).
 - Show the Swatch name above the slogan in the dashboard sidebar.
 - Add `bb swatch import '<json>'` to apply saved preferences, e.g. when migrating from the old ID.
 
