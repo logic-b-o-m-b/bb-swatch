@@ -1,7 +1,5 @@
 # Third-party notices
 
-Design and feature inspiration: [Chat Polish for Paseo](https://github.com/lthieu96/paseo-chat-polish), copyright 2026 Hieu Le, MIT. Its MIT notice is preserved in UPSTREAM_LICENSE.
-
 Pele 1.7.0 is a production dependency, under its included MIT license. Vendored components and helper source from the BB plugin scaffold keep their original notices and package terms.
 
 ## Code theme palettes
