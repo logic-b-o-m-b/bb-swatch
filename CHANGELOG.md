@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — 2026-11-29
+
+- Marketplace listing: overview, screenshots, keywords and category.
+- README: drop the Paseo mapping section.
+
 ## 0.6.0 — 2026-11-28
 
 - Rename the plugin to **Swatch** — “Color your BB.” The plugin id, `bb swatch` command, theme (`~/.bb/theme/swatch`), skill, dashboard slogan and palette names (Swatch Light, Swatch Dark) follow.

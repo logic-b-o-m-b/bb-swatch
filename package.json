@@ -1,7 +1,17 @@
 {
   "name": "bb-plugin-swatch",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "type": "module",
+  "keywords": [
+    "bb-plugin",
+    "themes",
+    "colors",
+    "fonts",
+    "typography",
+    "syntax-highlighting",
+    "scrollbar",
+    "appearance"
+  ],
   "engines": {
     "bb": ">=0.50.1",
     "bbPluginSdk": ">=0.6.157"
@@ -60,5 +70,16 @@
     "build": "bb plugin build",
     "typecheck": "tsc --noEmit --skipLibCheck",
     "test": "vitest run"
+  },
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "screenshots": [
+      "./screenshots/1-themes.png",
+      "./screenshots/2-code-themes.png",
+      "./screenshots/3-chat.png",
+      "./screenshots/4-rich-text.png",
+      "./screenshots/5-chat-dark.png",
+      "./screenshots/6-chat-light.png"
+    ]
   }
 }

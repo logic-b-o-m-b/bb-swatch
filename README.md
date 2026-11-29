@@ -51,28 +51,9 @@ bb plugin disable swatch
 
 The command palette includes styling and scrollbar toggles, density cycling, and previous/next prompt navigation. Default prompt shortcuts are Command/Ctrl + Alt + Up/Down; change bindings in Settings → Keyboard. Prompt navigation operates on currently realized messages in BB’s windowed timeline.
 
-## How this maps to Paseo
-
-The layout and options follow the reference dashboard, using BB’s native capabilities where available. This is a BB implementation, not a binary-compatible Paseo plugin.
-
-| Reference feature | BB implementation |
-| --- | --- |
-| Appearance dashboard and live preview | Themes, Typography, Chat, Sidebar, Steps, Rich text and Scrollbar |
-| Colors and fonts | Shared BB theme selection, plus chat-specific colors and typography |
-| Quiet tool rows and merged steps | Smaller native BB tool labels plus BB’s own completed-turn grouping |
-| Tool details, errors and turn summaries | Preserved native BB controls and summaries |
-| Rich text variants | Scoped styling on BB’s existing Markdown |
-| Images | BB’s native attachment viewer; configurable thumbnails and same-paragraph image stacks |
-| Working indicators | Chat and sidebar: BB, spokes, matrix, snake, Orbit duo, Petals, Morph, Atom, Counter rings and Radar. Each has an independent selection. |
-| Diagrams | Native BB Mermaid or bounded server-side Pele rendering in a sandboxed frame |
-| Prompt navigation and palette toggles | Plugin commands and configurable shortcuts |
-| Scrollbar controls | Persistent rail with active and inactive opacity, including when macOS hides native scrollbars |
-
-Paseo-specific timeline transformers, its appended changed-file/failed-command recap records, icon fonts, Chinese dashboard translation and its managed Chrome download service are not copied. BB owns its timeline, summaries and browser. Assistant replies stream normally; Swatch does not inspect React internals or delay their display. Image stacks currently cover adjacent images inside the same Markdown paragraph, not separate paragraphs.
-
 ## Implementation and lifecycle
 
-The dashboard and Mermaid fence renderer use public SDK slots. A full-trust content script decorates BB’s current DOM; it never changes provider messages. DOM selectors and Pierre diff internals may need updating after a BB release. Every observer, event listener, timer, inserted node, custom scrollbar and temporary class/attribute is removed on reload or disable. Reduced-motion preferences are respected.
+The dashboard and Mermaid fence renderer use public SDK slots. A full-trust content script decorates BB’s current DOM; it never changes provider messages. Assistant replies stream normally; Swatch does not inspect React internals or delay their display. DOM selectors and Pierre diff internals may need updating after a BB release. Every observer, event listener, timer, inserted node, custom scrollbar and temporary class/attribute is removed on reload or disable. Reduced-motion preferences are respected.
 
 Preferences live in plugin-scoped BB KV storage, use validated partial updates and serialize concurrent writes. Invalid colors, font CSS syntax and out-of-range values are rejected. There is no telemetry. Pele disables links/images and caps source, graph edges and output size; generated SVG is displayed in an empty sandbox with network access blocked.
 
