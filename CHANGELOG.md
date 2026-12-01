@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 — 2026-12-01
+
+- Fix palette and code theme switching in installed builds by loading theme assets from the plugin directory.
+
 ## 0.6.1 — 2026-11-29
 
 - Marketplace listing: overview, screenshots, keywords and category.

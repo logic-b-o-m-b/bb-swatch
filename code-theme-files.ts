@@ -17,6 +17,15 @@ import {
   type codeThemeChange,
 } from "./code-themes";
 
+// BB builds the backend into dist/server.js. Tests load this module from
+// the package root, where both layouts keep the theme assets.
+const themesDirectory = new URL(
+  new URL(".", import.meta.url).pathname.endsWith("/dist/")
+    ? "../themes/"
+    : "./themes/",
+  import.meta.url,
+);
+
 async function replaceFile(path: string, content: string) {
   const temporary = `${path}.${randomUUID()}.tmp`;
   try {
@@ -39,7 +48,7 @@ export async function writeCodeTheme(
   await mkdir(themeRoot, { recursive: true });
   const manifestPath = join(directory, "theme.json");
   const css = buildThemeCss(
-    await readFile(new URL("./themes/swatch.css", import.meta.url), "utf8"),
+    await readFile(new URL("swatch.css", themesDirectory), "utf8"),
     prefs,
   );
   const readPair = async (path: string) => {
@@ -59,7 +68,7 @@ export async function writeCodeTheme(
     name.endsWith(".json"),
   )) {
     const theme = await readFile(
-      new URL(`./themes/code/${filename}`, import.meta.url),
+      new URL(`code/${filename}`, themesDirectory),
       "utf8",
     );
     await replaceFile(join(directory, filename), theme);
